@@ -1,0 +1,13 @@
+Tornado EMStudio - componenti di terze parti incluse nell'installer
+====================================================================
+
+openEMS e CSXCAD (cartella "openEMS" accanto all'eseguibile)
+  Solutore FDTD openEMS 0.37.0 e libreria CSXCAD, con le DLL richieste (Qt, VTK, HDF5, Boost...).
+  Licenza: GNU GPL v3 (openEMS, CSXCAD). Sorgenti e documentazione: https://openems.de
+  https://github.com/thliebig/openEMS    https://github.com/thliebig/CSXCAD
+  Le DLL di terze parti mantengono le rispettive licenze (Qt: LGPL v3; VTK: BSD; HDF5: BSD; Boost: BSL).
+
+Font VT323 (Peter Hull) - licenza SIL Open Font License 1.1.
+
+Python, PySide6 (Qt for Python, LGPL v3), NumPy, SciPy, Matplotlib, Shapely, ezdxf, h5py:
+licenze open source nei rispettivi pacchetti.

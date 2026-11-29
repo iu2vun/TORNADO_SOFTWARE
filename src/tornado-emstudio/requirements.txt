@@ -1,0 +1,11 @@
+# Dipendenze di EMStudio (venv .venv in questa cartella, Python 3.13).
+# openEMS/CSXCAD NON sono su PyPI: setup_venv.bat li installa dai wheel di C:\opt\openEMS\python.
+PySide6>=6
+numpy>=2
+scipy>=1
+matplotlib>=3
+shapely>=2
+ezdxf>=1
+h5py>=3
+cadquery-ocp>=7
+pillow>=10

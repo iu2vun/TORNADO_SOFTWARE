@@ -1,0 +1,60 @@
+{
+  "name": "Tornado EMStudio",
+  "tagline": "Interfaccia grafica per il simulatore elettromagnetico openEMS",
+  "category": "RF / Misure",
+  "order": 9,
+  "description": [
+    "Interfaccia grafica per openEMS (FDTD) con riga di comando e softkey nello stile HP 9845C: si descrive la struttura, si genera la mesh, si lancia la simulazione e si leggono i risultati. Include il progetto di filtri cavity combline con simulazione elettromagnetica.",
+    "L'installer include openEMS: non serve installare altro."
+  ],
+  "features": [
+    "Modelli di partenza: linea microstrip, stub, antenna patch, filtro a linee accoppiate (anche sintetizzato Chebyshev), guida d'onda WR, cavita'",
+    "Filtri cavity combline (metodo K&Q): sintesi, curve K e Qex estratte dall'EM, port tuning dei risonatori e rifinitura di iridi e presa (comando COMB)",
+    "Parametri ed espressioni per le quote; importazione di geometria 2D da DXF e Gerber",
+    "Mesh automatica e simulazione in coda, con parametri S ed esportazione Touchstone",
+    "Campo vicino (mappe e animazione) e campo lontano (diagramma 3D e tagli polari)",
+    "Sweep di un parametro e ottimizzazione su metriche come S11, frequenza di risonanza e banda"
+  ],
+  "version": "0.2.0",
+  "released": "2026-11-29",
+  "platforms": [
+    "Windows 10/11 x64"
+  ],
+  "requirements": "Nessuno: openEMS e' incluso nell'installer. Versione 0.2.0: flusso combline provato su openEMS reale; alcune parti (campo lontano, importazioni) non ancora verificate",
+  "downloads": [
+    {
+      "label": "Installer Windows",
+      "file": "TornadoEMStudio-Setup-0.2.0.exe",
+      "platform": "Windows",
+      "sha256": "d7848c47b80541d2bd841822df3f88fc83706441f80d7d84cac740f3140a9d3b"
+    },
+    {
+      "label": "Manuale PDF",
+      "file": "Manuale_TornadoEMStudio.pdf",
+      "platform": "PDF",
+      "sha256": "bbc87cce3557195166d70ec219091a5375d479c716fdefb4fbe7d6cd94d6e585"
+    },
+    {
+      "label": "Sorgenti Python (zip)",
+      "file": "tornado-emstudio-sorgenti-0.2.0.zip",
+      "platform": "Python",
+      "sha256": "20033b371363d38ed602b7b2ad7a4010901341f9ccbeafecb3ec3e943faea71a"
+    }
+  ],
+  "screenshots": [
+    "img/01_geometria.png",
+    "img/02_patch.png",
+    "img/03_parametri_s.png",
+    "img/04_campo.png"
+  ],
+  "changelog": [
+    {
+      "version": "0.2.0",
+      "date": "2026-11-29",
+      "notes": [
+        "Prima versione pubblica."
+      ]
+    }
+  ],
+  "source_url": "https://github.com/iu2vun/TORNADO_SOFTWARE/tree/main/src/tornado-emstudio"
+}
