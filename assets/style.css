@@ -106,7 +106,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 #lb img{max-width:94vw;max-height:94vh;border:1px solid var(--line)}
 .about{max-width:860px}.about h3{font-size:36px}.about .role{color:var(--or)!important;margin-bottom:14px!important}.about p{margin:0 0 12px;color:var(--fg)}
 .about.withphoto{display:flex;gap:28px;align-items:flex-start}
-.about .photo{width:180px;height:180px;object-fit:cover;border:2px solid var(--or);flex:none;box-shadow:0 0 16px rgba(0,255,255,.35)}
+.about .photos{display:flex;flex-direction:column;gap:14px;flex:none}.about .photos .photo:nth-child(2){height:240px;object-position:center top}.about .photo{width:180px;height:180px;object-fit:cover;border:2px solid var(--or);flex:none;box-shadow:0 0 16px rgba(0,255,255,.35)}
 @media(max-width:640px){.about.withphoto{flex-direction:column;align-items:center}}
 @media(prefers-reduced-motion:reduce){#screen,#tube{animation:none}.type.on::after{animation:none}}
 /* schermi stretti: niente cornice, schermo a tutta pagina, comandi compatti */

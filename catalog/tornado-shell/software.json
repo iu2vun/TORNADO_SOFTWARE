@@ -23,7 +23,7 @@
       "label": "Installer Windows",
       "file": "TornadoShell-Setup-0.1.0.exe",
       "platform": "Windows",
-      "sha256": "9520adb8192c3d60c925daf8e2f032b7498bed60500f10531af25debb6b0f458"
+      "sha256": "4c9308421fa2e6f4962e571e9a9d7539e9c7b6eb965c53d7677d994ef7773a01"
     },
     {
       "label": "Manuale PDF",
@@ -35,7 +35,7 @@
       "label": "Sorgenti Python (zip)",
       "file": "tornado-shell-sorgenti-0.1.0.zip",
       "platform": "Python",
-      "sha256": "dc73ab8f7b7c3223adc4872c183f716e67c1a0eb99ab47e9d2cdff78bee750ad"
+      "sha256": "be0f8f7775f4df28929792985631b6290524d8b9a399fd35d6962b2192aa2c27"
     }
   ],
   "screenshots": [

@@ -136,8 +136,10 @@ def build(out: Path):
     if ab:
         paras = "".join(f"<p>{E(t)}</p>" for t in ab["text"])
         li = f'<p><a class="btn ghost" href="{E(ab["linkedin"])}" target="_blank" rel="noopener">LinkedIn</a></p>' if ab.get("linkedin") else ""
-        ph = next((f for f in ("riccardo.jpg", "riccardo.jpeg", "riccardo.png") if (ROOT / "assets" / f).is_file()), None)
-        img = f'<img class="photo" src="assets/{ph}" alt="{E(ab["name"])}">' if ph else ""
+        phs = [f for f in ("riccardo.jpg", "riccardo.jpeg", "riccardo.png", "riccardo2.jpg") if (ROOT / "assets" / f).is_file()]
+        ph = bool(phs)
+        img = ('<div class="photos">' + "".join(
+            f'<img class="photo" src="assets/{f}" alt="{E(ab["name"])}">' for f in phs) + '</div>') if phs else ""
         about = (f'<section id="chisono"><div class="wrap"><h2>Chi sono</h2>'
                  f'<div class="card about{" withphoto" if ph else ""}">{img}<div><h3>{E(ab["name"])}</h3>'
                  f'<p class="role">{E(ab["role"])} — {E(ab.get("location",""))}</p>{paras}{li}</div></div></div></section>')

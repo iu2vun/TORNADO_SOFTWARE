@@ -1,0 +1,55 @@
+{
+  "title": "Tornado Laboratori",
+  "tagline": "Software e strumenti per RF, elettronica e misure",
+  "base_url": "",
+  "github_repo": "iu2vun/TORNADO_SOFTWARE",
+  "contact_email": "",
+  "callsign": "IU2VUN",
+  "location": "Varese, Italia",
+  "hero": {
+    "headline": "Strumenti e software: tutto orientato alla misura",
+    "text": "Tornado Laboratori progetta e sviluppa hardware e software per RF, elettronica, avionica e strumentazione: dall'analisi di parametri S al controllo di VNA e SDR, fino ai tool di collaudo."
+  },
+  "about": {
+    "name": "Riccardo Losego",
+    "role": "RF/Avionics Technician · Radioamatore IU2VUN · Fondatore di Tornado Laboratori",
+    "location": "Varese, Italia",
+    "text": [
+      "Classe 2000, diplomato come perito elettronico industriale nel 2020. Inizio a lavorare come metrologo su strumentazione elettrica, elettronica, meccanica, RF e climatica, specializzandomi poi nella radiofrequenza e, più nello specifico, in quella applicata all'avionica.",
+      "Ad oggi mi occupo di progettazione di sistemi a radiofrequenza per la Difesa mentre, a casa, mi occupo sempre di RF ma nelle attività di radioamatore (IU2VUN), sia in HF che microonde: creazione e modifica di strumenti e software di misura come VNA, progettazione e prototipazione di accessori per radiantismo e astrofotografia."
+    ],
+    "linkedin": "https://www.linkedin.com/in/riccardo-losego-37a14820b/"
+  },
+  "activities": [
+    {
+      "icon": "RF",
+      "title": "Misure RF e microonde",
+      "text": "Software per VNA, analizzatori di spettro e generatori: calibrazione SOLT, parametri S, dominio del tempo, antenne e filtri fino a 26,5 GHz."
+    },
+    {
+      "icon": "SDR",
+      "title": "SDR e demodulazione",
+      "text": "Applicazioni per LibreSDR/ZynqSDR, RTL-SDR e HackRF: spettro, modulazioni digitali, analisi GNSS e segnali avionici."
+    },
+    {
+      "icon": "EMB",
+      "title": "Embedded e firmware",
+      "text": "Firmware ESP32, PIC e MCU, controller di rete e schede di misura autocostruite, con GUI di controllo dedicate."
+    },
+    {
+      "icon": "TST",
+      "title": "Collaudo e automazione",
+      "text": "Banchi di collaudo automatici per DUT RF, rapporti di misura con limiti pass/fail, driver SCPI/GPIB/seriale."
+    },
+    {
+      "icon": "AVI",
+      "title": "Avionica",
+      "text": "Strumentazione e analisi per ILS, VOR, MLS e transponder."
+    },
+    {
+      "icon": "LAB",
+      "title": "Riparazione e sviluppo hardware",
+      "text": "Diagnosi di apparati di misura e progettazione di hardware su misura."
+    }
+  ]
+}
