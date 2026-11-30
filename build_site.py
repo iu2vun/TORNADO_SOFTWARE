@@ -148,7 +148,9 @@ def build(out: Path):
         f'<button data-c="{E(c)}">{E(c)}</button>' for c in cats) + "</div>"
     cards = ""
     for s in sws:
-        ver = f'<span class="tag or">v{E(s["version"])}</span>' if s.get("version") else '<span class="tag">Prossimamente</span>'
+        ver = (f'<span class="tag or">v{E(s["version"])}</span>' if s.get("version")
+               else '<span class="tag or">Open source</span>' if s.get("downloads")
+               else '<span class="tag">Prossimamente</span>')
         cards += (
             f'<div class="card sw" data-c="{E(s.get("category", "Altro"))}">'
             f'<a href="software/{s["slug"]}/index.html"><img src="{s["_thumb"]}" alt="{E(s["name"])}" loading="lazy"></a>'
