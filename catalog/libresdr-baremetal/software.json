@@ -1,0 +1,33 @@
+{
+  "name": "LibreSDR bare-metal",
+  "tagline": "Firmware LibreSDR senza Linux: pipeline FPGA custom comandata dal PC via Ethernet",
+  "category": "Embedded e FPGA",
+  "order": 116,
+  "description": [
+    "Il processore esegue un firmware bare-metal minimale e tutta l'elaborazione sta in una pipeline FPGA: DDC con NCO, CIC e FIR, router, FFT fino a 8192 punti, streaming UDP e DUC in TX; il PC fa analisi e demodulazione con un'applicazione con analizzatore di spettro e sinottico dell'FPGA.",
+    "Misurati 118 MB/s di streaming RX a 16 bit senza perdite. Il progetto è in sviluppo: il DUC è in prova e lo streaming TX continuo è in programma."
+  ],
+  "features": [
+    "Pipeline DDC/DUC, FFT e streaming in Verilog",
+    "Protocollo UDP con mappa del PL",
+    "Firmware Vitis con driver AD9363",
+    "App PC: analizzatore e sinottico FPGA"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Zynq 7020 + AD9363",
+    "Python 3 per l'app PC"
+  ],
+  "requirements": "Vivado/Vitis 2022.2 per FPGA e firmware; Python 3, PySide6, pyqtgraph, numpy per l'app PC",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/libresdr-baremetal",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/libresdr-baremetal"
+}

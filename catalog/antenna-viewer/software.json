@@ -1,0 +1,33 @@
+{
+  "name": "Antenna Far Field Viewer",
+  "tagline": "Visualizzatore di misure d'antenna: far-field 3D, tagli 2D, polarizzazione circolare",
+  "category": "SDR e RF",
+  "order": 112,
+  "description": [
+    "Post-processa le misure di una scansione sferica in camera anecoica: trasforma il campo vicino in campo lontano, oppure carica direttamente i CSV di far-field, calibra e ricava il guadagno con la formula di Friis inversa. Per la polarizzazione circolare calcola E_RHC, E_LHC, direttività e axial ratio.",
+    "Mostra il diagramma in 3D (punti o superficie) con marker e in tagli 2D polari o cartesiani in stile PostFEKO; supporta la calibrazione del sensore dipolo corto con dati S1P del VNA e la definizione dell'orientamento dell'antenna sul banco."
+  ],
+  "features": [
+    "Plot 3D VisPy a punti o superficie, con marker",
+    "Tagli polari e cartesiani sovrapponibili",
+    "Trasformata near-field → far-field",
+    "Polarizzazione lineare e circolare, axial ratio",
+    "Calibrazione del sensore dipolo corto"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, PyQt6, vispy, numpy, scipy",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/antenna-viewer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/antenna-viewer"
+}

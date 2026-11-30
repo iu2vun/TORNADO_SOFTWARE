@@ -1,0 +1,33 @@
+{
+  "name": "METViewer",
+  "tagline": "Radar meteo, satellite, fulmini e vento su mappa in tempo quasi reale",
+  "category": "Strumenti",
+  "order": 111,
+  "description": [
+    "Riunisce su un'unica mappa i prodotti radar della Protezione Civile (pioggia, riflettività, VIL, echo top, probabilità di grandine, cumulate), i compositi OPERA di EUMETSAT, le immagini Meteosat da EUMETView, i fulmini di Blitzortung e il campo di vento di Open-Meteo.",
+    "Aree preimpostate sul Nord Italia, trasparenza regolabile, valore del prodotto sotto il cursore e aggiornamento automatico senza riscaricare lo stesso prodotto. I compositi OPERA richiedono credenziali EUMETSAT gratuite."
+  ],
+  "features": [
+    "Radar DPC: SRI, VMI, VIL, ETM, POH, cumulate",
+    "Compositi OPERA (ODIM_H5), con download a polling o push MQTT",
+    "Satellite Meteosat e fulmini",
+    "Vento da Open-Meteo",
+    "Aree preimpostate e cambio area a caldo"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, PySide6, matplotlib, numpy, requests, rasterio, cartopy; credenziali EUMETSAT per OPERA",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/metviewer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/metviewer"
+}

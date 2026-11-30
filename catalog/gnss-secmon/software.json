@@ -1,0 +1,33 @@
+{
+  "name": "GNSS Security Monitor",
+  "tagline": "Monitor live di jamming e spoofing GNSS per moduli u-blox, per prove di laboratorio",
+  "category": "SDR e RF",
+  "order": 110,
+  "description": [
+    "Si collega via seriale a un modulo u-blox (generazione 9/10/20) e mostra in tempo reale lo stato di jamming e spoofing (SEC-SIG), jamInd, AGC e rumore (MON-RF), lo scostamento della posizione con mappa e lo sky plot dei satelliti, con quelli sospetti evidenziati.",
+    "Pensato per osservare gli effetti di un'interferenza iniettata con un generatore RF esterno; lo spoofing per singolo satellite è verificabile con OSNMA. Non richiede u-center."
+  ],
+  "features": [
+    "Stato JAMMING/SPOOFING e grafici MON-RF",
+    "Scatter E/N e mappa Leaflet/OSM",
+    "Sky plot con satelliti sospetti",
+    "Log degli eventi",
+    "Configura da sé i messaggi e il rate"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, pyserial, pyubx2, PySide6, PySide6-Addons, pyqtgraph; modulo u-blox gen 9/10/20",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/gnss-secmon",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/gnss-secmon"
+}

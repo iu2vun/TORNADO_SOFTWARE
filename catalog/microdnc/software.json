@@ -1,0 +1,32 @@
+{
+  "name": "MicroDNC",
+  "tagline": "DNC in puro Verilog su Tang Primer 20K, senza soft-CPU",
+  "category": "Embedded e FPGA",
+  "order": 115,
+  "description": [
+    "Gestisce il protocollo DNC Fanuc/Haas (NUL leader, %, corpo, %, NUL trailer, XON/XOFF) con macchine a stati hardware: UART con baud, parità, stop e data bit configurabili a runtime, motore TX e RX, FIFO, sorgente dati da ROM con G-code di prova, cinque tasti con debounce e sei LED di stato.",
+    "In sviluppo: lettura/scrittura su SD, display remoto, multi-canale e SDRAM."
+  ],
+  "features": [
+    "UART completa con parametri runtime",
+    "TX/RX engine con XON/XOFF bidirezionale",
+    "ROM di prova con G-code",
+    "Debounce tasti e LED di stato"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "FPGA Tang Primer 20K"
+  ],
+  "requirements": "Scheda Tang Primer 20K, toolchain Gowin",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/microdnc",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/microdnc"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "MiniOS x86-64",
+  "tagline": "Kernel x86-64 minimale con shell interattiva, da avviare in QEMU",
+  "category": "Embedded e FPGA",
+  "order": 113,
+  "description": [
+    "Kernel Multiboot1 che entra in long mode, gestisce console VGA testuale e seriale COM1, inizializza IDT, PIC, timer PIT a 100 Hz e tastiera PS/2 e avvia una shell interattiva con orologio live. Si compila con LLVM e NASM e si avvia con QEMU.",
+    "Non è un sistema operativo completo: è un punto di partenza didattico."
+  ],
+  "features": [
+    "Boot Multiboot1 e long mode x86-64",
+    "Console VGA e seriale",
+    "Interrupt, timer e tastiera",
+    "Shell interattiva in tempo reale"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "QEMU (Windows)"
+  ],
+  "requirements": "LLVM (clang), NASM e QEMU nel PATH",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/minios-x86-64",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/minios-x86-64"
+}
