@@ -10,6 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 import hashlib
+SPLASH = ('<div id="splash" aria-hidden="true"><img src="assets/splash.png" alt="Tornado Laboratori">'
+          '<span>&gt; PREMI UN TASTO O CLICCA PER ENTRARE_</span></div>'
+          '<script>try{if(sessionStorage.getItem("tl_splash")){var e=document.getElementById("splash");if(e)e.remove()}'
+          'else{sessionStorage.setItem("tl_splash","1");var d=function(){var e=document.getElementById("splash");'
+          'if(e){e.classList.add("out");setTimeout(function(){e.remove()},700)}};'
+          'document.addEventListener("click",d,{once:true});document.addEventListener("keydown",d,{once:true});'
+          'setTimeout(d,3500)}}catch(x){}</script>')
 CSS_V = hashlib.md5((ROOT / "assets" / "style.css").read_bytes() + (ROOT / "assets" / "crt.js").read_bytes()).hexdigest()[:8]
 E = html.escape
 
@@ -58,6 +65,7 @@ def page(site: dict, title: str, body: str, depth: int, desc: str = "", status_t
 </head><body>
 <div id="room"><div id="monitor"><div id="bezel"><div id="tube">
 <div id="screen">
+{SPLASH if rel == "" else ""}
 <header class="top"><a class="brand" href="{rel}index.html">{E(site['title'])}</a></header>
 {body}
 <footer><div class="wrap"><span>© {E(site['title'])} — {E(site.get('location',''))}</span>
