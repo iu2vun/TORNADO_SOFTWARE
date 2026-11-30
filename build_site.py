@@ -66,7 +66,7 @@ def page(site: dict, title: str, body: str, depth: int, desc: str = "", status_t
 <div id="room"><div id="monitor"><div id="bezel"><div id="tube">
 <div id="screen">
 {SPLASH if rel == "" else ""}
-<header class="top"><a class="brand" href="{rel}index.html">{E(site['title'])}</a></header>
+<header class="top"><a class="brand" href="{rel}index.html"><img src="{rel}assets/logo_testata.png" alt="{E(site['title'])}"></a></header>
 {body}
 <footer><div class="wrap"><span>© {E(site['title'])} — {E(site.get('location',''))}</span>
 <span>{E(site.get('callsign',''))}</span></div></footer>
@@ -178,7 +178,7 @@ def build(out: Path):
         for x in sws)
     body = f"""
 <div class="hero"><div>
-<img class="bolt" src="assets/fulmine.png" alt="Tornado Laboratori">
+<img class="bolt" src="assets/logo_hero.png" alt="Tornado Laboratori">
 <div class="l1 type">&gt; BENVENUTO NEL LABORATORIO</div>
 <h1 class="type">{E(h['headline'])}</h1><p class="type">{E(h['text'])}</p>
 </div>

@@ -133,3 +133,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @keyframes splashauto{to{opacity:0;visibility:hidden;pointer-events:none}}
 @keyframes blink{50%{opacity:0}}
 @media print{#splash{display:none}}
+
+/* logo al posto di fulmine e scritta */
+.brand img{height:54px;width:auto;display:block}
+.hero .bolt{width:min(100%,400px);filter:none;margin-bottom:18px}
+@media(max-width:900px){.brand img{height:42px}}
