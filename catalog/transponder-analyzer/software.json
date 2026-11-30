@@ -1,0 +1,34 @@
+{
+  "name": "Transponder Analyzer",
+  "tagline": "Analizzatore, interrogatore e replicatore per transponder Mode A/C e Mode S / ADS-B su SDR",
+  "category": "Avionica",
+  "order": 101,
+  "description": [
+    "Analizza i segnali a 1090 MHz (risposte e squitter) con rivelazione d'inviluppo, trigger sulla demodulata e misura di larghezza e spaziatura degli impulsi; decodifica Mode S/ADS-B con CRC-24 e Mode A/C (squawk e quota Gillham) e mantiene la tabella dei velivoli.",
+    "In trasmissione genera le interrogazioni a 1030 MHz su due canali (Somma e Controllo) con SLS e ISLS, e il replicatore Mode A/C permette di scegliere gli impulsi del treno di risposta leggendo in tempo reale squawk e altitudine. Include il self-test in loopback e gli strumenti di diagnostica della trasmissione dell'AD9361."
+  ],
+  "features": [
+    "Decodifica Mode S/ADS-B e Mode A/C",
+    "Spettro, waterfall e tabella velivoli",
+    "Interrogatore con SLS/ISLS su due canali",
+    "Replicatore Mode A/C con lettura squawk e quota",
+    "Self-test loopback TX-RX",
+    "Misure stile ramp test"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio; LibreSDR o ADALM-Pluto (la sorgente demo funziona senza hardware)",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/transponder-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/transponder-analyzer"
+}

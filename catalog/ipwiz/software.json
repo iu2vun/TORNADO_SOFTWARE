@@ -1,0 +1,35 @@
+{
+  "name": "IPWiz",
+  "tagline": "IP scanner per Windows con GUI: ARP/ICMP, porte, protocolli di discovery e fingerprint dell'OS",
+  "category": "Rete e sistema",
+  "order": 107,
+  "description": [
+    "Trova gli host di una rete con ARP, ICMP e reverse DNS, senza driver né privilegi di amministratore, e per ciascuno mostra MAC e produttore, nome, porte e servizi con banner, fingerprint HTTP/TLS e risposte di mDNS, SSDP/UPnP, NetBIOS, LLMNR e SNMP.",
+    "Stima sistema operativo e tipo di dispositivo combinando gli indizi, con livello di confidenza e prove; mantiene uno storico persistente degli host e supporta la scansione continua. Usare solo su reti proprie o autorizzate."
+  ],
+  "features": [
+    "Discovery ARP + ICMP + reverse DNS",
+    "Database OUI con aggiornamento automatico",
+    "Port scan TCP, banner e fingerprint HTTP/TLS",
+    "mDNS, SSDP, NetBIOS, LLMNR, SNMP",
+    "Fingerprint OS con confidenza",
+    "Storico persistente e scansione continua",
+    "Eseguibile portable con PyInstaller"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Windows 10/11"
+  ],
+  "requirements": "Windows 10/11; Python 3, PySide6, psutil (opzionali: zeroconf, pysnmp, cryptography)",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/ipwiz",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/ipwiz"
+}

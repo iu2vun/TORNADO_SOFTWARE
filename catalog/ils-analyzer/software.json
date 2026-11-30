@@ -1,0 +1,32 @@
+{
+  "name": "ILS Analyzer",
+  "tagline": "Analizzatore e generatore ILS (localizer e glideslope) su SDR, in stile strumento R&S Avionics",
+  "category": "Avionica",
+  "order": 102,
+  "description": [
+    "Misura 90 Hz AM, 150 Hz AM, SDM, DDM con deflessione in microampere, Ident e Signal Summary (frequenza, offset portante, livello RF con avviso di overload) su canale localizer (108-112 MHz) o glideslope (329-335 MHz).",
+    "La catena di ricezione usa l'offset tuning e misure coerenti su finestra di 1 s; maschere con PASS/FAIL in tempo reale e generatore per loopback con tone delete. È una tappa dello sviluppo confluita in Avionics Analyzer."
+  ],
+  "features": [
+    "DDM, SDM, modulazioni 90/150 Hz, Ident",
+    "Croce CDI/Glideslope",
+    "Maschere con editor e PASS/FAIL",
+    "Generatore con tone delete e protezione di livello"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/ils-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/ils-analyzer"
+}

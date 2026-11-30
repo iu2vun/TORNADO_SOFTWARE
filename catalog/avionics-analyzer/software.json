@@ -1,0 +1,35 @@
+{
+  "name": "Avionics Analyzer",
+  "tagline": "Suite SDR a schede per avionica: ILS, VOR, MLS e transponder Mode A/C/S in un'unica applicazione",
+  "category": "Avionica",
+  "order": 100,
+  "description": [
+    "Avionics Analyzer fonde in un'unica applicazione a schede quattro analizzatori/generatori dedicati, basati su SDR (LibreSDR/ADALM-Pluto via pyadi-iio, USRP via UHD, oppure un simulatore senza hardware): ILS, VOR, MLS e transponder.",
+    "ILS misura DDM, SDM e deflessione CDI/Glideslope (108-335 MHz); VOR misura il radiale confrontando la fase del 30 Hz variabile con il riferimento in FM su sottoportante a 9960 Hz, con CVOR/DVOR e decodifica dell'Ident; MLS analizza le funzioni AZ, HAZ, EL, BAZ e DATA della tecnica TRSB in banda C (5031-5091 MHz); il transponder decodifica Mode A/C e Mode S/ADS-B a 1030/1090 MHz.",
+    "Ogni strumento ha anche il generatore per prove in loopback o su carico fittizio. Le trasmissioni su frequenze aeronautiche vanno fatte solo in cavo o in gabbia schermata."
+  ],
+  "features": [
+    "Quattro strumenti a schede: ILS, VOR, MLS, XPDR",
+    "Sorgenti: LibreSDR/Pluto, USRP, simulatore",
+    "ILS: DDM, SDM, deflessione, maschere PASS/FAIL, tone delete",
+    "VOR: radiale CVOR/DVOR, deviazione FM, Ident Morse, rosa dei venti",
+    "MLS: AZ/HAZ/EL/BAZ/DATA, OCI, test, midscan, data word DPSK con CRC",
+    "Transponder: Mode A/C, Mode S/ADS-B, tutti i DF"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio (opzionali: matplotlib, pyModeS)",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/avionics-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/avionics-analyzer"
+}

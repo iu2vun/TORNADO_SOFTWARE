@@ -1,0 +1,31 @@
+{
+  "name": "RF Utility Tool",
+  "tagline": "Utility RF bidirezionali: potenza, frequenza-lunghezza d'onda, VSWR/Return Loss, dB-lineare",
+  "category": "SDR e RF",
+  "order": 108,
+  "description": [
+    "Quattro schede di conversione in cui si modifica un campo qualsiasi e si ricalcolano gli altri: potenza e tensione/corrente su 50 o 75 ohm (dBm, W, mW, dBµV, dBµA, Vrms, Irms), frequenza e lunghezza d'onda con λ/2 e λ/4, VSWR con coefficiente di riflessione, Return Loss e Mismatch Loss, rapporti in dB e lineari."
+  ],
+  "features": [
+    "Potenza/tensione/corrente su 50 e 75 ohm",
+    "Frequenza ↔ λ, λ/2, λ/4",
+    "VSWR ↔ |Γ| ↔ Return Loss ↔ Mismatch Loss",
+    "dB ↔ rapporto di potenza e di tensione"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, PySide6",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/rf-utility-tool",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/rf-utility-tool"
+}

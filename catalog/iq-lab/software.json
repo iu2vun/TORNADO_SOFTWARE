@@ -1,0 +1,33 @@
+{
+  "name": "IQ Lab",
+  "tagline": "Registratore e analizzatore IQ per SDR via SoapySDR: FFT, zero-span e waterfall",
+  "category": "SDR e RF",
+  "order": 106,
+  "description": [
+    "Cattura segnali IQ da qualsiasi SDR con driver SoapySDR (USRP, HackRF, PlutoSDR, RTL-SDR, LimeSDR, SDRplay, Airspy, LibreSDR) e li mostra in FFT, zero-span e waterfall.",
+    "Registra su file in cs8, cs16, cu8, cf32, wav o csv e analizza file IQ esistenti negli stessi formati; senza SoapySDR funziona in sola modalità file."
+  ],
+  "features": [
+    "Cattura live con SoapySDR",
+    "Registrazione e analisi da file in sei formati",
+    "FFT con finestre, medie e marker di picco",
+    "Zero-span con RBW regolabile",
+    "Waterfall"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, pyqtgraph, PyQt5; SoapySDR e driver per la cattura live",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/iq-lab",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/iq-lab"
+}

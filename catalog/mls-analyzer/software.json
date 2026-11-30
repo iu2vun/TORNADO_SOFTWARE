@@ -1,0 +1,32 @@
+{
+  "name": "MLS Analyzer",
+  "tagline": "Analizzatore e generatore MLS (TRSB) in banda C su LibreSDR, Pluto, USRP o simulatore",
+  "category": "Avionica",
+  "order": 104,
+  "description": [
+    "Analizza e genera le funzioni AZ, HAZ, EL, BAZ e DATA del Microwave Landing System (5031-5091 MHz), con preambolo DPSK, OCI, scansioni TO/FRO e midscan.",
+    "La tabella delle misure riporta angolo, tempo, larghezza del fascio, livelli DPSK/Beam/OCI, durata della funzione e simmetria; i LED di stato mostrano preambolo, sync, OCI, test, midscan, overload, data word e CRC. È una tappa dello sviluppo confluita in Avionics Analyzer."
+  ],
+  "features": [
+    "AZ, HAZ, EL, BAZ e DATA word DPSK",
+    "Misure a finestre temporali, anche per elementi a basso livello",
+    "Stato: preambolo, sync, OCI, midscan, CRC",
+    "Generatore per validazione in loopback"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio (o UHD per USRP)",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/mls-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/mls-analyzer"
+}

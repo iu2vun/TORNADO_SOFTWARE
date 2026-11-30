@@ -1,0 +1,32 @@
+{
+  "name": "VOR Analyzer",
+  "tagline": "Analizzatore VOR su SDR: radiale, modulazioni 30 Hz e 9960 Hz, Voice/Ident",
+  "category": "Avionica",
+  "order": 103,
+  "description": [
+    "Riproduce la misura degli strumenti con opzione Avionics: profondità del 30 Hz variabile, della sottoportante a 9,96 kHz (misurata sull'intero cluster Bessel) e deviazione FM, Voice/Ident e fase FROM (radiale) con convenzioni CVOR e DVOR.",
+    "Catena pulita con offset tuning, rimozione dello spur DC, decimazione e FFT coerente a risoluzione di circa 1 Hz. È una tappa dello sviluppo confluita in Avionics Analyzer."
+  ],
+  "features": [
+    "Radiale con CVOR/DVOR e offset di calibrazione",
+    "30 Hz AM, 9,96 kHz AM, 30 Hz FM",
+    "Voice/Ident e Modulation Spectrum",
+    "Generatore VOR per loopback"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/vor-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/vor-analyzer"
+}

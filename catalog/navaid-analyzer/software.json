@@ -1,0 +1,33 @@
+{
+  "name": "NAVAID Analyzer",
+  "tagline": "Analizzatore e generatore SDR di radioaiuti: VOR, ILS e Marker Beacon",
+  "category": "Avionica",
+  "order": 105,
+  "description": [
+    "Analisi e generazione di segnali AM analogici in VHF/UHF: VOR (108-118 MHz), ILS localizer e glideslope e Marker Beacon a 75 MHz con classificazione OM/MM/IM.",
+    "L'hardware è dietro un'interfaccia astratta con backend pyadi-iio (Pluto/LibreSDR) e backend simulato; la catena DSP è indipendente dall'hardware e verificabile con un self-test sintetico."
+  ],
+  "features": [
+    "VOR: radiale, CVOR/DVOR",
+    "ILS: DDM, SDM, deflessione CDI/GS",
+    "Marker Beacon: tono e keying",
+    "Backend simulato per lavorare senza hardware",
+    "Self-test gen→analisi"
+  ],
+  "version": "",
+  "released": "2026-11-30",
+  "platforms": [
+    "Python 3 (Windows, Linux)"
+  ],
+  "requirements": "Python 3, numpy, scipy, PySide6, pyqtgraph, pyadi-iio",
+  "downloads": [
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/navaid-analyzer",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [],
+  "changelog": [],
+  "source_url": "https://github.com/iu2vun/navaid-analyzer"
+}
