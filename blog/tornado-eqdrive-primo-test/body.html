@@ -1,0 +1,511 @@
+<p>Resoconto tecnico del primo test sul campo di <b>Tornado EQDrive</b>: la montatura Sky-Watcher EQM-35 Pro pilotata da un controller autocostruito (<b>EQControl</b>, ESP32-S3 con driver TMC2208) e da un server ASCOM Alpaca integrato nel firmware, usata con NINA, PHD2, ASTAP e una camera Altair Hypercam 585C su un rifrattore 72ED. Il documento ripercorre lo sviluppo, i collaudi, la configurazione del PC di ripresa e i risultati del test su M45, con schemi e schermate originali.</p><nav class="toc" aria-label="Indice"><a href="#s0">0 · In breve</a><a href="#s1">1 · Timeline completa</a><a href="#s2">2 · Sistema e nomi</a><a href="#s3">3 · Meccanica e conti</a><a href="#s4">4 · Elettronica</a><a href="#s5">5 · Firmware</a><a href="#s6">6 · Alpaca e ASCOM</a><a href="#s7">7 · Collaudi su PC</a><a href="#s8">8 · PC di ripresa</a><a href="#s9">9 · Treno ottico</a><a href="#s10">10 · Test sul campo su M45</a><a href="#s11">11 · La guida con PHD2</a><a href="#s12">12 · Le escursioni in Dec</a><a href="#s13">13 · Calibrazione: flat, dark, dark flat</a><a href="#s14">14 · Prossima patch: microstepping Dec 1/64</a><a href="#s15">15 · Lezioni apprese</a><a href="#s16">16 · Punti aperti</a><a href="#s18">18 · Glossario</a></nav>
+
+<!-- ===================== 0 ===================== -->
+<div class="sec" id="s0">
+<h2><small>0</small>In breve</h2>
+<p>Il progetto <b>Tornado EQDrive</b> sostituisce l'elettronica originale della montatura EQM-35 Pro con un controller proprio, <b>EQControl</b>, basato su ESP32-S3 e due driver TMC2208. Il controller parla in rete: LX200 su TCP (porta 4030) e, dalla versione 1.4, un server <b>ASCOM Alpaca</b> completo (porta 11111, discovery UDP 32227). Così NINA e PHD2 lo vedono come una montatura qualunque, senza cavi seriali né driver proprietari.</p>
+<div class="ok"><b>Esito del primo test sul campo.</b> Con NINA 3.2, PHD2 2.6.14, ASTAP e una Hypercam 585C sul 72ED con riduttore, la montatura ha: fatto allineamento polare con TPPA (errore finale 2'57"), centrato M45 con un solo plate solving (errore 14"), guidato con RMS totale tra 0,70" e 1,3" nei tratti buoni, e accumulato una serie di pose da 120 s con HFR stabile intorno a 2,2 px.</div>
+<div class="warn"><b>Da chiarire.</b> Due escursioni in declinazione (circa 20:35 e 20:55–21:00) hanno degradato 4–5 frame su una cinquantina. La causa non è dimostrata. Il microstepping 1/64 in Dec può ridurre il rumore ma non posso dire che le elimini.</div>
+
+<div class="sk" aria-hidden="true"><span>TIMELINE</span><span>HW</span><span>FW</span><span>ALPACA</span><span>OTTICA</span><span class="on">M45</span><span>GUIDA</span><span>APERTI</span></div>
+
+<h3>Numeri chiave</h3>
+<div class="tw"><table>
+<tr><th>Grandezza</th><th>Valore</th><th>Nota</th></tr>
+<tr><td>Rapporto RA</td><td class="n">990</td><td>(66/12)×180, vite senza fine compresa</td></tr>
+<tr><td>Rapporto Dec</td><td class="n">260</td><td>(48/12)×65</td></tr>
+<tr><td>Risoluzione RA a 1/16</td><td class="n">8800 passi/°</td><td>0,409"/passo</td></tr>
+<tr><td>Risoluzione Dec a 1/16</td><td class="n">2311,1 passi/°</td><td>1,558"/passo</td></tr>
+<tr><td>Focale reale</td><td class="n">≈374–375 mm</td><td>non i 420 mm del progetto: il riduttore pesa</td></tr>
+<tr><td>Scala immagine</td><td class="n">1,60"/px</td><td>Hypercam 585C, pixel 2,9 µm</td></tr>
+<tr><td>Campo</td><td class="n">1,71° × 0,96°</td><td>M45 ci sta intera</td></tr>
+<tr><td>TPPA finale</td><td class="n">2'57"</td><td>da 18:15 circa</td></tr>
+<tr><td>Calibrazione PHD2</td><td class="n">696 ms/passo</td><td>0,9 px</td></tr>
+<tr><td>Rate di guida</td><td class="n">0,5× siderale</td><td>7,5"/s</td></tr>
+</table></div>
+</div>
+
+<!-- ===================== 1 ===================== -->
+<div class="sec" id="s1">
+<h2><small>1</small>Timeline completa</h2>
+<p>Ricostruita dai documenti di progetto, dai log di collaudo e dagli screenshot del test. Dove l'orario esatto non è documentato, è indicato come approssimato.</p>
+<div class="legend"><span><i style="background:var(--y)"></i>passo</span><span><i style="background:var(--g)"></i>esito positivo</span><span><i style="background:var(--m)"></i>decisione</span><span><i style="background:var(--r)"></i>problema</span></div>
+
+<h3>Fase A · Il controller (fine novembre)</h3>
+<div class="tl">
+ <div class="ev p"><span class="t">Scelta del progetto</span><span class="tag">decisione</span><br>Il progetto parte da zero: nuovo controller per la EQM-35 Pro. Prima si valutano motori più grandi, poi si ripiega su due <b>NEMA 17 17HS19-2004S1</b> (2,8 Ω/fase) con driver <b>TMC2208-LA</b> e alimentatore Dusktec 24 V.</div>
+ <div class="ev o"><span class="t">28–29/11 · Bench test</span><span class="tag">esito positivo</span><br>Primi collaudi su banco: motori che girano, tracking a 2207 passi/min contro 2206 attesi, corrente impostata a 1000 mA.</div>
+ <div class="ev"><span class="t">Step 1–4 del firmware</span><br>Il firmware cresce a tappe: asse e rampe (FastAccelStepper), orologio e astronomia, modello di puntamento, protocollo LX200 su TCP.</div>
+ <div class="ev o"><span class="t">Collaudo LX200 · test 43–45</span><span class="tag">esito positivo</span><br>Il banco di test automatico passa 43, 44 e 45 su 45. Trovato e corretto un bug nella gestione degli slot TCP; aggiunto il LED RGB di attività.</div>
+ <div class="ev p"><span class="t">Decisione di architettura</span><span class="tag">decisione</span><br>Invece di scrivere subito un software di ripresa proprio, si userà lo stack collaudato <b>NINA + PHD2</b>, e il controller parlerà <b>Alpaca</b> direttamente. Il software proprio (EQSuite) resta un progetto parallelo.</div>
+ <div class="ev"><span class="t">Firmware 1.2 → 1.3 → 1.4</span><br>Si aggiunge il server Alpaca (descrizione, discovery UDP 32227, API telescopio v3), mDNS <code>eqm35pro</code>, orologio NTP. La 1.4 è quella flashata sulla scheda.</div>
+</div>
+
+<h3>Fase B · Primo test sul campo (06/12/2026)</h3>
+<div class="tl">
+ <div class="ev"><span class="t">Mattina ~11:30</span><br>Flash del firmware 1.4 dall'IDE; log seriale di avvio con <code>wifi</code> e indirizzo 192.168.1.41. Installazione del client Python <code>alpyca</code> sul PC di sviluppo.</div>
+ <div class="ev e"><span class="t">11:38 · Primo test Alpaca</span><span class="tag">problema</span><br>Lo script <code>tools/test_alpaca.py</code> si ferma al <code>MoveAxis</code>: «Slew in corso (0x40b)». Il test faceva uno slew e subito dopo un MoveAxis, che il firmware rifiuta giustamente.</div>
+ <div class="ev o"><span class="t">Ore seguenti · test_alpaca_hw.py</span><span class="tag">esito positivo</span><br>Nuovo script di collaudo: 0 test falliti. Slew da 20° a 25° in 16,4 s, park in 167,9 s, scarto orologio scheda–PC 1,8 s (NTP).</div>
+ <div class="ev"><span class="t">13:20 · ASCOM e Alpaca sul PC di ripresa</span><br>Installate ASCOM Platform 7 e il driver Altair; configurato <b>Alpaca Dynamic Client</b> per far comparire la montatura in NINA e PHD2.</div>
+ <div class="ev"><span class="t">14:27 · PHD2</span><br>Profilo di guida con ASI120MC-S su SVBony SV165: focale 120 mm, 6,45"/px. Il nome della guida è un dettaglio per il campo di PHD2.</div>
+ <div class="ev"><span class="t">17:39 · Setup del PC</span><br>Script PowerShell di preparazione del Surface, framing M45 in NINA, prime prove di montatura e camera.</div>
+ <div class="ev"><span class="t">~18:00</span><br>Primi frame: camera, plate solving con ASTAP, scala misurata 1,60"/px (non quella attesa dal progetto).</div>
+ <div class="ev o"><span class="t">18:15 · TPPA</span><span class="tag">esito positivo</span><br>Allineamento polare con Three Point Polar Alignment: errore finale <b>2'57"</b> (azimut 52", altitudine 2'50").</div>
+ <div class="ev o"><span class="t">18:19 · Slew and center su M45</span><span class="tag">esito positivo</span><br>Tre iterazioni: 4'10" → 2'25" → <b>14"</b>. Rotazione camera 314,36°.</div>
+ <div class="ev"><span class="t">19:00–19:25 · Fuoco e guida</span><br>Primo frame da 60 s con HFR 5,45: fuoco rifatto fino a ~2,1. Calibrazione PHD2: 696 ms/passo, 0,9 px.</div>
+ <div class="ev o"><span class="t">19:25 · Parte la serie</span><span class="tag">esito positivo</span><br>Loop ON, Save ON, pose da 120 s. HFR 2,2–2,3, 360–390 stelle.</div>
+ <div class="ev e"><span class="t">~20:35 · Prima escursione in Dec</span><span class="tag">problema</span><br>Deriva verso il basso in declinazione, RMS totale fino a 1,75".</div>
+ <div class="ev e"><span class="t">~20:55–21:01 · Seconda escursione</span><span class="tag">problema</span><br>Picchi verso l'alto in Dec, RMS totale 2,11". Nello stesso periodo passa un aereo in decollo da Malpensa; non sulla stella guida.</div>
+ <div class="ev p"><span class="t">21:0x · Decisione</span><span class="tag">decisione</span><br>Si prosegue la ripresa. Per la sessione successiva: Guiding Assistant, poi patch microstepping Dec.</div>
+ <div class="ev"><span class="t">~22:30 · Fine delle pose light</span><br>M45 culmina verso le 23:10, ma il tracking si ferma poco oltre il meridiano (limite 190° di RA motore): la serie viene chiusa con margine.</div>
+ <div class="ev o"><span class="t">22:35–22:44 · Flat</span><span class="tag">esito positivo</span><br>Con la tavoletta alla luminosità minima il wizard calcola 0,0156 s, troppo breve per un pannello PWM. Con alcuni fogli di carta come diffusore l'esposizione sale a <b>0,82 s</b> (media 26.295 ADU, circa 40%). Acquisiti 25 flat.</div>
+ <div class="ev"><span class="t">~22:51 · Dark flat e dark</span><br>Dark flat 25 × 0,82 s e poi 30 dark da 120 s con Take Many Exposures nel Sequencer avanzato, tracking spento.</div>
+</div>
+</div>
+
+<!-- ===================== 2 ===================== -->
+<div class="sec" id="s2">
+<h2><small>2</small>Sistema e nomi</h2>
+<table>
+<tr><th>Nome</th><th>Cos'è</th></tr>
+<tr><td><b>Tornado EQDrive</b></td><td>Il progetto nel suo insieme: montatura più controller più software.</td></tr>
+<tr><td><b>EQControl</b></td><td>La scheda controller: ESP32-S3, firmware, driver TMC2208.</td></tr>
+<tr><td><b>EQSuite</b></td><td>Il software PC proprio (PySide6) che in futuro potrà sostituire NINA e PHD2. Progetto parallelo.</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 980 460" role="img" aria-label="Architettura: NINA e PHD2 sul Surface parlano via Alpaca e LX200 all'ESP32-S3, che pilota due TMC2208 e i motori della montatura">
+<defs><marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="currentColor"/></marker></defs>
+<rect x="10" y="10" width="300" height="440" fill="none" stroke="#00ffff"/>
+<text x="22" y="32" class="sv-c" font-size="13">PC DI RIPRESA</text>
+<rect x="30" y="50" width="260" height="62" fill="none" stroke="#ffff00"/><text x="42" y="76" class="sv-t" font-size="14">NINA 3.2</text><text x="42" y="96" font-size="11">sequencer · TPPA · plate solve</text>
+<rect x="30" y="130" width="260" height="62" fill="none" stroke="#ffff00"/><text x="42" y="156" class="sv-t" font-size="14">PHD2 2.6.14</text><text x="42" y="176" font-size="11">guida · multi-star · Guiding Assist.</text>
+<rect x="30" y="210" width="260" height="62" fill="none" stroke="#00ff00"/><text x="42" y="236" class="sv-g" font-size="14">ASCOM Platform 7</text><text x="42" y="256" font-size="11">Alpaca Dynamic Client</text>
+<rect x="30" y="290" width="260" height="50" fill="none" stroke="#00ff00"/><text x="42" y="312" class="sv-g" font-size="13">ASTAP</text><text x="42" y="329" font-size="11">plate solving locale</text>
+<rect x="30" y="358" width="260" height="76" fill="none" stroke="#ff00ff"/><text x="42" y="380" class="sv-m" font-size="13">Siril (dopo)</text><text x="42" y="398" font-size="11">calibrazione, stacking</text><text x="42" y="414" font-size="11">filtro FWHM / stelle</text>
+
+<rect x="400" y="140" width="210" height="170" fill="none" stroke="#00ffff" stroke-width="2"/>
+<text x="412" y="164" class="sv-c" font-size="14">ESP32-S3</text><text x="412" y="184" font-size="12">EQControl fw 1.4</text>
+<text x="412" y="208" font-size="11">Alpaca  :11111</text><text x="412" y="224" font-size="11">Discovery UDP :32227</text><text x="412" y="240" font-size="11">LX200 TCP :4030</text><text x="412" y="256" font-size="11">mDNS eqm35pro</text><text x="412" y="272" font-size="11">IP fisso su LAN</text><text x="412" y="294" font-size="11">NTP · LED RGB</text>
+
+<line x1="290" y1="240" x2="398" y2="240" stroke="#00ff00" stroke-width="2" marker-end="url(#a1)" color="#00ff00"/>
+<text x="296" y="230" class="sv-g" font-size="11">Wi-Fi · HTTP</text>
+<line x1="290" y1="80" x2="360" y2="80" stroke="#888"/><line x1="360" y1="80" x2="360" y2="240" stroke="#888"/>
+<line x1="290" y1="160" x2="340" y2="160" stroke="#888"/><line x1="340" y1="160" x2="340" y2="240" stroke="#888"/>
+
+<rect x="700" y="90" width="150" height="70" fill="none" stroke="#ffff00"/><text x="712" y="116" class="sv-t" font-size="13">TMC2208 RA</text><text x="712" y="136" font-size="11">UART · 1000 mA</text>
+<rect x="700" y="290" width="150" height="70" fill="none" stroke="#ffff00"/><text x="712" y="316" class="sv-t" font-size="13">TMC2208 Dec</text><text x="712" y="336" font-size="11">UART · 1000 mA</text>
+<line x1="610" y1="200" x2="700" y2="130" stroke="#ffff00" stroke-width="2" marker-end="url(#a1)" color="#ffff00"/>
+<line x1="610" y1="250" x2="700" y2="320" stroke="#ffff00" stroke-width="2" marker-end="url(#a1)" color="#ffff00"/>
+<text x="612" y="150" font-size="11" class="sv-d">STEP/DIR</text>
+<rect x="880" y="90" width="90" height="70" fill="none" stroke="#ff0000"/><text x="888" y="120" class="sv-r" font-size="12">NEMA17</text><text x="888" y="138" font-size="11">RA</text>
+<rect x="880" y="290" width="90" height="70" fill="none" stroke="#ff0000"/><text x="888" y="320" class="sv-r" font-size="12">NEMA17</text><text x="888" y="338" font-size="11">Dec</text>
+<line x1="850" y1="125" x2="880" y2="125" stroke="#ff0000" marker-end="url(#a1)" color="#ff0000"/>
+<line x1="850" y1="325" x2="880" y2="325" stroke="#ff0000" marker-end="url(#a1)" color="#ff0000"/>
+<rect x="400" y="380" width="210" height="50" fill="none" stroke="#ff0000"/><text x="412" y="402" class="sv-r" font-size="13">24 V Dusktec</text><text x="412" y="420" font-size="11">mano sull'alimentatore!</text>
+<line x1="505" y1="380" x2="505" y2="312" stroke="#ff0000" marker-end="url(#a1)" color="#ff0000"/>
+<text x="700" y="425" class="sv-d" font-size="11">Camere: Hypercam 585C (NINA, USB)</text>
+<text x="700" y="441" class="sv-d" font-size="11">ASI120MC-S su SV165 (PHD2, USB)</text>
+</svg>
+<figcaption><b>Fig. 1</b> · Architettura. La montatura non ha cavi verso il PC: tutto passa dal Wi-Fi. Le camere sono su USB direttamente al Surface.</figcaption>
+</figure>
+</div>
+
+<!-- ===================== 3 ===================== -->
+<div class="sec" id="s3">
+<h2><small>3</small>Meccanica e conti</h2>
+<p>La EQM-35 Pro ha due riduzioni a vite senza fine più ingranaggi. Dal numero di denti si ricavano rapporto e risoluzione.</p>
+<div class="tw"><table>
+<tr><th></th><th>RA</th><th>Dec</th></tr>
+<tr><td>Catena</td><td>66T/12T × 180</td><td>48T/12T × 65</td></tr>
+<tr><td>Rapporto totale</td><td class="n">990</td><td class="n">260</td></tr>
+<tr><td>Passi/giro motore a 1/16</td><td class="n">200×16 = 3200</td><td class="n">3200</td></tr>
+<tr><td>Passi per grado di cielo</td><td class="n">8800</td><td class="n">2311,1</td></tr>
+<tr><td>Arcsec per passo</td><td class="n">0,409"</td><td class="n">1,558"</td></tr>
+<tr><td>Slew nominale</td><td class="n">0,5°/s (max 0,8)</td><td class="n">1,0°/s (max 2,0)</td></tr>
+</table></div>
+<p>Verifica rapida RA: 3200 × 990 / 360 = 8800 passi/°. Dec: 3200 × 260 / 360 = 2311,1 passi/°. Sono i valori che NINA e PHD2 vedono indirettamente come scale del moto.</p>
+<figure>
+<svg viewBox="0 0 900 250" role="img" aria-label="Catena meccanica RA e Dec: motore, riduzione a ingranaggi, vite senza fine, asse">
+<g font-size="12">
+<text x="10" y="22" class="sv-c">ASSE RA</text>
+<rect x="10" y="34" width="120" height="50" fill="none" stroke="#ff0000"/><text x="20" y="64" class="sv-r">Motore</text>
+<rect x="190" y="34" width="150" height="50" fill="none" stroke="#ffff00"/><text x="200" y="56" class="sv-t">66T / 12T</text><text x="200" y="74" font-size="11">= 5,5</text>
+<rect x="400" y="34" width="150" height="50" fill="none" stroke="#00ff00"/><text x="410" y="56" class="sv-g">Vite senza fine</text><text x="410" y="74" font-size="11">× 180</text>
+<rect x="610" y="34" width="150" height="50" fill="none" stroke="#00ffff"/><text x="620" y="64" class="sv-c">Asse RA</text>
+<text x="780" y="64" font-size="14" class="sv-t">1 : 990</text>
+<line x1="130" y1="59" x2="190" y2="59" stroke="#888" marker-end="url(#a1)"/><line x1="340" y1="59" x2="400" y2="59" stroke="#888" marker-end="url(#a1)"/><line x1="550" y1="59" x2="610" y2="59" stroke="#888" marker-end="url(#a1)"/>
+<text x="10" y="142" class="sv-c">ASSE DEC</text>
+<rect x="10" y="154" width="120" height="50" fill="none" stroke="#ff0000"/><text x="20" y="184" class="sv-r">Motore</text>
+<rect x="190" y="154" width="150" height="50" fill="none" stroke="#ffff00"/><text x="200" y="176" class="sv-t">48T / 12T</text><text x="200" y="194" font-size="11">= 4</text>
+<rect x="400" y="154" width="150" height="50" fill="none" stroke="#00ff00"/><text x="410" y="176" class="sv-g">Riduzione</text><text x="410" y="194" font-size="11">× 65</text>
+<rect x="610" y="154" width="150" height="50" fill="none" stroke="#00ffff"/><text x="620" y="184" class="sv-c">Asse Dec</text>
+<text x="780" y="184" font-size="14" class="sv-t">1 : 260</text>
+<line x1="130" y1="179" x2="190" y2="179" stroke="#888" marker-end="url(#a1)"/><line x1="340" y1="179" x2="400" y2="179" stroke="#888" marker-end="url(#a1)"/><line x1="550" y1="179" x2="610" y2="179" stroke="#888" marker-end="url(#a1)"/>
+</g></svg>
+<figcaption><b>Fig. 2</b> · Catene di riduzione. In Dec la riduzione totale è un quarto circa di quella in RA: per questo un passo vale 1,558" invece di 0,409".</figcaption>
+</figure>
+
+<h3>Modello di puntamento</h3>
+<p>Il firmware non conosce i finecorsa: usa un modello. La posizione <b>home</b> ha RA = LST − 6 h (angolo orario dell'asse +90°) e Dec = 90°. Non c'è meridian flip. Il tracking si ferma poco oltre il meridiano, a 190° di RA motore (<code>RA_TRACK_MAX_DEG</code>). Per M45 significa una finestra utile che chiude verso le 22:40–22:45, anche se l'oggetto culmina alle 23:10.</p>
+<div class="warn"><b>Attenzione.</b> Dopo ogni test che sposta il modello va <b>riavviata la scheda</b>: lo script di collaudo lo ricorda a fine esecuzione («RIAVVIARE LA SCHEDA per ripristinare il modello di puntamento»).</div>
+</div>
+
+<!-- ===================== 4 ===================== -->
+<div class="sec" id="s4">
+<h2><small>4</small>Elettronica</h2>
+<div class="tw"><table>
+<tr><th>Elemento</th><th>Scelta</th><th>Perché</th></tr>
+<tr><td>MCU</td><td>ESP32-S3</td><td>Wi-Fi, doppio core, USB nativa per il flash</td></tr>
+<tr><td>Driver</td><td>TMC2208-LA</td><td>UART per configurazione, stealthChop, interpolazione 256</td></tr>
+<tr><td>Motori</td><td>NEMA 17 17HS19-2004S1</td><td>2,8 Ω/fase, 2 A nominali; usati a 1000 mA</td></tr>
+<tr><td>Alimentazione</td><td>Dusktec 24 V</td><td>margine di tensione per le rampe</td></tr>
+<tr><td>Libreria passi</td><td>FastAccelStepper</td><td>rampe hardware, limite pratico ~70 kHz</td></tr>
+</table></div>
+<h3>Configurazione dei TMC2208</h3>
+<ul>
+<li>RSENSE 0,11 Ω, corrente di marcia <b>1000 mA</b>, corrente di tenuta <b>0,5</b> (cioè metà).</li>
+<li><b>stealthChop</b> per il silenzio.</li>
+<li>Registro CHOPCONF: <code>chop |= (4u &lt;&lt; 24)</code> imposta <b>MRES = 4</b> (1/16); <code>chop |= (1u &lt;&lt; 28)</code> attiva <b>intpol</b>.</li>
+<li>Con intpol attiva, il driver interpola a 256 micropassi anche se il firmware invia 1/16: il movimento è più morbido, ma la <i>risoluzione di comando</i> resta quella dei passi inviati.</li>
+</ul>
+<div class="note"><b>Punto aperto.</b> La riduzione di corrente a fermo (IHOLD) e il comportamento in standstill non sono ancora stati verificati con un'accurata lettura dei registri.</div>
+</div>
+
+<!-- ===================== 5 ===================== -->
+<div class="sec" id="s5">
+<h2><small>5</small>Firmware</h2>
+<p>Cartella: <code>eqm35pro_fw</code> (PlatformIO, Arduino-ESP32). I file principali:</p>
+<div class="tw"><table>
+<tr><th>File</th><th>Ruolo</th></tr>
+<tr><td><code>config.h</code></td><td>Costanti: <code>STEPS_PER_MOTOR_REV = 200*16</code> (unica per i due assi), corrente, rapporti, limiti</td></tr>
+<tr><td><code>tmc2208.cpp</code></td><td>Configurazione driver via UART, <code>configure()</code></td></tr>
+<tr><td><code>axis.cpp</code></td><td>Un asse: rampe, velocità, posizione in passi</td></tr>
+<tr><td><code>mount.cpp</code></td><td>Montatura: slew, tracking, <code>pulseGuide</code>, <code>update()</code></td></tr>
+<tr><td><code>pointing.cpp</code></td><td>Modello di puntamento e sync</td></tr>
+<tr><td><code>astro.cpp</code></td><td>Tempo siderale, conversioni coordinate</td></tr>
+<tr><td><code>lx200.cpp</code></td><td>Protocollo LX200 su TCP 4030</td></tr>
+<tr><td><code>alpaca*.cpp</code></td><td>Server HTTP Alpaca, discovery UDP</td></tr>
+<tr><td><code>net.cpp</code></td><td>Wi-Fi, mDNS, NTP (non ancora rivisto a fondo)</td></tr>
+<tr><td><code>secrets.h</code></td><td>Credenziali Wi-Fi, locale e non incluso nel repository</td></tr>
+</table></div>
+<figure><img src="img/ide_flash.jpg" alt="IDE con il progetto e il monitor seriale all'avvio" loading="lazy">
+<figcaption><b>Foto 1</b> · IDE con il progetto <code>eqm35pro_fw</code> aperto: albero dei sorgenti a sinistra, log di avvio sul monitor seriale (115200 baud). Compilazione e caricamento riusciti, RAM 17,4%, Flash 17,4%.</figcaption></figure>
+
+<h3>Il ciclo principale</h3>
+<pre>loop():
+    ra.update()        // asse RA
+    dec.update()       // asse Dec
+    mount.update()     // fine impulsi di guida, stato tracking
+    pointing.update()  // modello
+    net.update()       // Wi-Fi, server
+    delay(2)           // ~2 ms</pre>
+<h3>PulseGuide</h3>
+<p><code>Mount::pulseGuide</code> aggiunge per N millisecondi una velocità extra pari a <code>guideRate × SIDEREAL_DEG_S</code>; <code>Mount::update()</code> la toglie allo scadere. Il rate di guida è 0,5× siderale (7,5"/s). Conseguenza in Dec: a 1/16 sono <b>circa 4,8 passi/s</b>, quindi un impulso da ~170 ms vale meno di un passo. Il risultato è quantizzato: o niente, o 1,56".</p>
+<figure>
+<svg viewBox="0 0 860 220" role="img" aria-label="Quantizzazione degli impulsi di guida in Dec: un impulso breve produce zero o un passo">
+<g font-size="12">
+<text x="10" y="20" class="sv-c">Passi/s a 0,5× siderale</text>
+<rect x="10" y="34" width="360" height="60" fill="none" stroke="#00ff00"/><text x="20" y="58" class="sv-g">RA  ≈ 18 passi/s</text><text x="20" y="78" font-size="11">impulso 170 ms ≈ 3 passi</text>
+<rect x="400" y="34" width="360" height="60" fill="none" stroke="#ff0000"/><text x="410" y="58" class="sv-r">Dec ≈ 4,8 passi/s</text><text x="410" y="78" font-size="11">impulso 170 ms ≈ 0,8 passi → 0 o 1</text>
+<text x="10" y="130" class="sv-c">Dec: effetto sull'immagine</text>
+<line x1="20" y1="180" x2="840" y2="180" stroke="#555"/>
+<g stroke="#ffff00" stroke-width="2"><line x1="100" y1="180" x2="100" y2="150"/><line x1="220" y1="180" x2="220" y2="150"/><line x1="460" y1="180" x2="460" y2="150"/><line x1="700" y1="180" x2="700" y2="150"/></g>
+<text x="100" y="204" text-anchor="middle" font-size="11">1,56"</text><text x="340" y="204" text-anchor="middle" font-size="11">0</text><text x="580" y="204" text-anchor="middle" font-size="11">0</text>
+</g></svg>
+<figcaption><b>Fig. 3</b> · In Dec le correzioni piccole sono di fatto a gradini da 1,56". Il microstepping 1/64 riduce il gradino a circa 0,4".</figcaption></figure>
+</div>
+
+<!-- ===================== 6 ===================== -->
+<div class="sec" id="s6">
+<h2><small>6</small>Alpaca e ASCOM</h2>
+<p>Alpaca è la versione HTTP/REST di ASCOM. Il firmware espone l'interfaccia telescopio v3 (InterfaceVersion 3) sulla porta 11111 e risponde alla discovery UDP sulla 32227, così il <b>Dynamic Client</b> di ASCOM Platform 7 crea sul Surface una montatura virtuale che NINA e PHD2 vedono come driver normale.</p>
+<figure>
+<svg viewBox="0 0 900 240" role="img" aria-label="Percorso di un comando: NINA o PHD2, ASCOM, Alpaca Dynamic Client, HTTP, ESP32">
+<g font-size="12">
+<rect x="10" y="30" width="150" height="60" fill="none" stroke="#ffff00"/><text x="20" y="56" class="sv-t">NINA / PHD2</text><text x="20" y="74" font-size="11">chiama ASCOM</text>
+<rect x="200" y="30" width="170" height="60" fill="none" stroke="#00ff00"/><text x="210" y="56" class="sv-g">ASCOM Platform 7</text><text x="210" y="74" font-size="11">Alpaca Dynamic Client</text>
+<rect x="410" y="30" width="150" height="60" fill="none" stroke="#00ffff"/><text x="420" y="56" class="sv-c">HTTP :11111</text><text x="420" y="74" font-size="11">PUT /api/v1/telescope/0/…</text>
+<rect x="600" y="30" width="150" height="60" fill="none" stroke="#ff0000"/><text x="610" y="56" class="sv-r">ESP32-S3</text><text x="610" y="74" font-size="11">fw 1.4</text>
+<line x1="160" y1="60" x2="200" y2="60" stroke="#888" marker-end="url(#a1)"/><line x1="370" y1="60" x2="410" y2="60" stroke="#888" marker-end="url(#a1)"/><line x1="560" y1="60" x2="600" y2="60" stroke="#888" marker-end="url(#a1)"/>
+<text x="10" y="140" class="sv-c">Discovery</text>
+<text x="10" y="160" font-size="11">Il client manda un broadcast UDP alla 32227; la scheda risponde con la sua porta 11111.</text>
+<text x="10" y="190" class="sv-c">Stato globale</text>
+<text x="10" y="210" font-size="11">«Connected» è un flag unico: se NINA si disconnette mentre PHD2 sta guidando, lo perde anche PHD2.</text>
+</g></svg>
+<figcaption><b>Fig. 4</b> · Percorso di un comando e due regole pratiche.</figcaption></figure>
+
+<h3>Cosa supporta</h3>
+<div class="tw"><table>
+<tr><th>Funzione</th><th>Stato</th></tr>
+<tr><td>Tipo montatura</td><td>German polar (EquatorialSystem, pier side West in NINA)</td></tr>
+<tr><td>SlewToCoordinatesAsync / SyncToCoordinates</td><td>Sì. <code>CanSlew</code> = false: solo asincrono</td></tr>
+<tr><td>MoveAxis</td><td>Sì. AxisRates 0,00042…0,500 °/s; rate eccessivo → 0x401</td></tr>
+<tr><td>PulseGuide / IsPulseGuiding</td><td>Sì</td></tr>
+<tr><td>Park / Unpark</td><td>Sì. Slew da parcheggiato rifiutato (0x408)</td></tr>
+<tr><td>Limiti RA</td><td>Fuori limite rifiutato</td></tr>
+<tr><td>Orologio</td><td>NTP; scarto verificato 1,8 s sul PC</td></tr>
+</table></div>
+<div class="note"><b>TPPA.</b> L'allineamento polare di NINA usa <b>MoveAxis</b> per ruotare la montatura; funziona perché il firmware lo accetta durante il tracking.</div>
+</div>
+
+<!-- ===================== 7 ===================== -->
+<div class="sec" id="s7">
+<h2><small>7</small>Collaudi su PC</h2>
+<p>Prima di andare in cielo, due script Python (libreria <code>alpyca</code>) provano l'API contro la scheda reale.</p>
+<div class="pair">
+<figure><img src="img/test_alpaca_primo.jpg" alt="Primo test con errore Slew in corso" loading="lazy">
+<figcaption><b>Foto 2</b> · Primo script: connessione, nome «Tornado EQControl EQM-35 Pro», InterfaceVersion 3, sync e slew. Il <code>MoveAxis</code> subito dopo lo slew è rifiutato con «Slew in corso (0x40b)»: errore del test, non del firmware.</figcaption></figure>
+<figure><img src="img/test_alpaca_ok.jpg" alt="Collaudo hardware completo con zero test falliti" loading="lazy">
+<figcaption><b>Foto 3</b> · <code>test_alpaca_hw.py</code>: slew da 20° a 25° in 16,4 s con arrivo esatto, pier est, MoveAxis in entrambi gli assi, PulseGuide, park in 167,9 s, unpark. <b>FALLITI: 0.</b></figcaption></figure>
+</div>
+<h3>Cosa verifica lo script</h3>
+<ol>
+<li>Connessione, nome, versione interfaccia, tipo di montatura, capacità.</li>
+<li>Orologio della scheda coerente con il PC (scarto 1,8 s).</li>
+<li>Tracking, sync, slew asincrono con stato «Slewing», arrivo alle coordinate attese.</li>
+<li>Lato pier e assenza di flip.</li>
+<li>MoveAxis primario e secondario: verso corretto (positivo = est in RA, nord in Dec), rate eccessivo rifiutato.</li>
+<li>PulseGuide e IsPulseGuiding, limite RA rifiutato.</li>
+<li>Park, tracking spento al park, slew rifiutato da parcheggiato, unpark.</li>
+</ol>
+</div>
+
+<!-- ===================== 8 ===================== -->
+<div class="sec" id="s8">
+<h2><small>8</small>PC di ripresa</h2>
+<p>Il PC di ripresa (un tablet Surface con Windows 10, accessibile da remoto) è stato preparato nel pomeriggio.</p>
+<div class="pair">
+<figure><img src="img/ascom_installer.jpg" alt="Installer ASCOM Platform 7" loading="lazy"><figcaption><b>Foto 4</b> · ASCOM Platform 7.1 Update 3.</figcaption></figure>
+<figure><img src="img/alpaca_dynamic.jpg" alt="Configurazione Alpaca Dynamic Client" loading="lazy"><figcaption><b>Foto 5</b> · Alpaca Dynamic Client: la montatura viene trovata per discovery.</figcaption></figure>
+<figure><img src="img/nina_montatura.jpg" alt="NINA, pannello montatura connessa" loading="lazy"><figcaption><b>Foto 6</b> · NINA vede la montatura e mostra coordinate e stato.</figcaption></figure>
+<figure><img src="img/nina_camera.jpg" alt="NINA, pannello camera" loading="lazy"><figcaption><b>Foto 7</b> · Hypercam 585C: gain 100, offset 300, sensore non raffreddato.</figcaption></figure>
+</div>
+<h3>Guida</h3>
+<div class="pair">
+<figure><img src="img/guida_sv165.jpg" alt="SVBony SV165 telescopio guida" loading="lazy"><figcaption><b>Foto 8</b> · Telescopio guida SVBony SV165, 120 mm f/4.</figcaption></figure>
+<figure><img src="img/phd2_profilo_guida.jpg" alt="Profilo PHD2 con ASI120MC-S" loading="lazy"><figcaption><b>Foto 9</b> · Profilo PHD2: camera ASI120MC-S, focale 120 mm, scala 6,45"/px.</figcaption></figure>
+</div>
+
+<div class="note"><b>Aperti storici.</b> IP fissi sull'iliadbox, risparmio energia della scheda Wi-Fi del Surface (da disattivare) e riavvio del Surface dopo l'installazione di ASCOM.</div>
+</div>
+
+<!-- ===================== 9 ===================== -->
+<div class="sec" id="s9">
+<h2><small>9</small>Treno ottico</h2>
+<div class="tw"><table>
+<tr><th>Elemento</th><th>Dato</th></tr>
+<tr><td>Telescopio</td><td>Sky-Watcher Evostar 72ED con riduttore (0,85× nominale)</td></tr>
+<tr><td>Focale reale</td><td>≈374–375 mm → f/5,2</td></tr>
+<tr><td>Camera</td><td>Altair Hypercam 585C, IMX585, pixel 2,9 µm, non raffreddata (sensore ~3,5 °C)</td></tr>
+<tr><td>Scala</td><td>1,60"/px, misurata da ASTAP</td></tr>
+<tr><td>Campo</td><td>1,71° × 0,96°</td></tr>
+<tr><td>Guida</td><td>SV165 120 mm + ASI120MC-S, 6,45"/px</td></tr>
+</table></div>
+<p>La scala di 1,60"/px, ricavata dal plate solving, vale una focale di circa 374,6 mm: 206,265 × 2,9 / 1,60. I documenti precedenti riportavano 420 mm e 1,42"/px. Il riduttore accorcia la focale nativa e va rifatto il conto: per questo contano i dati misurati.</p>
+<figure>
+<svg viewBox="0 0 900 200" role="img" aria-label="Schema del treno ottico: obiettivo, riduttore, camera, guida in parallelo">
+<g font-size="12">
+<ellipse cx="90" cy="80" rx="20" ry="46" fill="none" stroke="#00ffff" stroke-width="2"/><text x="40" y="150" class="sv-c">72ED</text>
+<rect x="100" y="64" width="360" height="32" fill="none" stroke="#888"/>
+<rect x="470" y="60" width="60" height="40" fill="none" stroke="#ffff00"/><text x="470" y="120" class="sv-t">riduttore</text>
+<rect x="540" y="64" width="40" height="32" fill="none" stroke="#888"/>
+<rect x="590" y="56" width="70" height="48" fill="none" stroke="#00ff00"/><text x="590" y="120" class="sv-g">585C</text>
+<line x1="100" y1="80" x2="590" y2="80" stroke="#333" stroke-dasharray="4 4"/>
+<rect x="100" y="150" width="200" height="24" fill="none" stroke="#ff00ff"/><text x="100" y="190" class="sv-m">SV165 120 mm</text>
+<rect x="310" y="150" width="50" height="24" fill="none" stroke="#ff00ff"/><text x="310" y="190" class="sv-m">ASI120</text>
+<text x="620" y="26" class="sv-d" font-size="11">f ≈ 375 mm, f/5,2</text>
+</g></svg>
+<figcaption><b>Fig. 5</b> · Schema (non in scala) del treno ottico.</figcaption></figure>
+<h4>Aperti</h4>
+<ul><li>Rotazione camera circa 45°, da riportare a un angolo di inquadratura voluto.</li><li>Backfocus e bordi del campo con il riduttore: da valutare su un frame di stelle.</li></ul>
+</div>
+
+<!-- ===================== 10 ===================== -->
+<div class="sec" id="s10">
+<h2><small>10</small>Test sul campo su M45</h2>
+<h3>10.1 · Il framing</h3>
+<figure><img src="img/framing_m45.jpg" alt="Framing di M45 in NINA" loading="lazy"><figcaption><b>Foto 10</b> · Framing: M45 occupa bene il campo di 1,71° × 0,96°.</figcaption></figure>
+
+<h3>10.2 · Allineamento polare con TPPA</h3>
+<figure><img src="img/tppa.jpg" alt="TPPA in NINA con errore totale 2'57''" loading="lazy"><figcaption><b>Foto 11</b> · Three Point Polar Alignment alle 18:15. Errore azimut 52", altitudine 2'50", <b>totale 2'57"</b>. Montatura a 42,6° di altezza, azimut 98°.</figcaption></figure>
+<div class="note"><b>Nota.</b> Con 2'57" il drift in Dec su 120 s è ancora trascurabile; è una buona base per pose lunghe con guida.</div>
+
+<h3>10.3 · Plate solving e centratura</h3>
+<div class="pair">
+<figure><img src="img/platesolve_tabella.jpg" alt="Tabella di plate solving" loading="lazy"><figcaption><b>Foto 12</b> · ASTAP risolve il campo di prova: scala 1,60"/px, rotazione ~314°.</figcaption></figure>
+<figure><img src="img/slew_center.jpg" alt="Slew and center di NINA" loading="lazy"><figcaption><b>Foto 13</b> · Slew and center: 4'10" → 2'25" → <b>14"</b> in tre iterazioni (18:18:50, 18:19:08, 18:19:27).</figcaption></figure>
+</div>
+<div class="tw"><table>
+<tr><th>Ora</th><th>Dec (arco)</th><th>Errore distanza</th><th>Errore Dec</th></tr>
+<tr><td>18:18:50</td><td>24°11'08"</td><td class="n">4'10"</td><td class="n">−4'08"</td></tr>
+<tr><td>18:19:08</td><td>24°09'17"</td><td class="n">2'25"</td><td class="n">−2'17"</td></tr>
+<tr><td>18:19:27</td><td>24°07'13"</td><td class="n">14"</td><td class="n">−13"</td></tr>
+</table></div>
+<p>L'errore residuo è quasi tutto in Dec. L'RA è a zero.</p>
+
+<h3>10.4 · Il fuoco</h3>
+<div class="pair">
+<figure><img src="img/primo_frame.jpg" alt="Primo frame" loading="lazy"><figcaption><b>Foto 14</b> · Primo frame di prova con statistiche.</figcaption></figure>
+<figure><img src="img/frame_hfr545.jpg" alt="Frame 60 s fuori fuoco con HFR 5,45" loading="lazy"><figcaption><b>Foto 15</b> · Frame da 60 s: <b>HFR 5,45</b>, 88 stelle. Fuori fuoco.</figcaption></figure>
+</div>
+<p>Dopo un refocus a piccoli passi si arriva a HFR circa 2,1 (0,5 s, 75 stelle) e poi 2,14 (60 s, 307 stelle). Il fuoco resta stabile per tutta la sessione.</p>
+<div class="pair">
+<figure><img src="img/frame_60s.jpg" alt="Frame 60 s a fuoco" loading="lazy"><figcaption><b>Foto 16</b> · 60 s, HFR 2,14: il campo di M45 con la nebulosità a destra.</figcaption></figure>
+<figure><img src="img/frame_120s.jpg" alt="Frame 120 s" loading="lazy"><figcaption><b>Foto 17</b> · 120 s, HFR 2,33, 388 stelle.</figcaption></figure>
+</div>
+
+<h3>10.5 · Quanto lunga la posa</h3>
+<p>Prima prova a 60 s, poi 120 s. A 120 s la guida regge e il segnale cresce; il limite pratico è la finestra di tracking (meridiano) più che la guida. Con gain 100 e offset 300 in HCG, 120 s dà un fondo cielo ben sopra il rumore di lettura.</p>
+<figure><img src="img/hfr_history.jpg" alt="Image History con HFR e numero di stelle" loading="lazy"><figcaption><b>Foto 18</b> · Image History: HFR (linea arancio) e conteggio stelle (verde). I picchi di HFR e i crolli del numero di stelle sono i 4–5 frame degradati.</figcaption></figure>
+</div>
+
+<!-- ===================== 11 ===================== -->
+<div class="sec" id="s11">
+<h2><small>11</small>La guida con PHD2</h2>
+<p>PHD2 2.6.14 guida con ASI120MC-S sul SV165. Rate 0,5× siderale. Le osservazioni nel tempo:</p>
+<div class="tw"><table>
+<tr><th>Momento</th><th>RA RMS</th><th>Dec RMS</th><th>Totale</th><th>Commento</th></tr>
+<tr><td>Prime prove</td><td class="n">0,87"</td><td class="n">2,43"</td><td class="n">2,59"</td><td>prima della calibrazione definitiva</td></tr>
+<tr><td>Dopo</td><td class="n">0,99"</td><td class="n">0,62"</td><td class="n">1,17"</td><td>guida già buona</td></tr>
+<tr><td>Dopo ricalibrazione</td><td class="n">0,56"</td><td class="n">0,41"</td><td class="n">0,70"</td><td>il migliore</td></tr>
+<tr><td>Serie 120 s</td><td colspan="2"></td><td class="n">1,03"</td><td>SNR stella 43,1</td></tr>
+<tr><td>19:52</td><td colspan="2"></td><td class="n">1,34"</td><td></td></tr>
+<tr><td>20:42</td><td colspan="2"></td><td class="n">1,75"</td><td>prima escursione Dec</td></tr>
+<tr><td>21:01</td><td class="n">1,04"</td><td class="n">1,84"</td><td class="n">2,11"</td><td>seconda escursione Dec</td></tr>
+</table></div>
+<div class="pair">
+<figure><img src="img/phd2_primo.jpg" alt="PHD2 prime curve" loading="lazy"><figcaption><b>Foto 19</b> · PHD2, prime curve di guida (foto dallo schermo).</figcaption></figure>
+<figure><img src="img/phd2_117.jpg" alt="PHD2 RMS totale 1,17" loading="lazy"><figcaption><b>Foto 20</b> · RMS totale 1,17", AR 0,99", Dec 0,62".</figcaption></figure>
+<figure><img src="img/phd2_070.jpg" alt="PHD2 RMS totale 0,70" loading="lazy"><figcaption><b>Foto 21</b> · RMS totale <b>0,70"</b>: oltre due volte meglio della scala immagine (1,60"/px).</figcaption></figure>
+<figure><img src="img/phd2_103.jpg" alt="PHD2 grafico" loading="lazy"><figcaption><b>Foto 22</b> · RMS totale 1,03" durante la serie da 120 s.</figcaption></figure>
+</div>
+<div class="ok"><b>Per riferimento.</b> A 1,60"/px, un RMS totale di 1–1,3" corrisponde a meno di un pixel di sfocatura: i frame sono nitidi. L'HFR 2,2 px è dominato dal seeing e dall'ottica, non dalla guida.</div>
+</div>
+
+<!-- ===================== 12 ===================== -->
+<div class="sec" id="s12">
+<h2><small>12</small>Le escursioni in Dec</h2>
+<div class="pair">
+<figure><img src="img/phd2_175.jpg" alt="PHD2 con escursione Dec a 20:42" loading="lazy"><figcaption><b>Foto 23</b> · 20:42, RMS totale 1,75". Deriva in Dec.</figcaption></figure>
+<figure><img src="img/phd2_211.jpg" alt="PHD2 con escursione Dec a 21:01" loading="lazy"><figcaption><b>Foto 24</b> · 21:01, escursioni di 6–8" in Dec, RMS totale 2,11" (Dec 1,84").</figcaption></figure>
+</div>
+<h3>Osservazioni</h3>
+<ul>
+<li>Le due escursioni sono in <b>declinazione</b>, non in RA.</li>
+<li>La prima è verso il basso, la seconda verso l'alto.</li>
+<li>Aerei in decollo da Malpensa passavano in zona. Nessun passaggio sulla stella guida.</li>
+<li>Impatto: 4–5 frame su circa 45 degradati.</li>
+</ul>
+<h3>Ipotesi, in ordine di costo di verifica</h3>
+<div class="tw"><table>
+<tr><th>Ipotesi</th><th>A favore</th><th>Verifica</th></tr>
+<tr><td>Vibrazioni dal passaggio di aerei</td><td>coincidenza con decolli</td><td>confrontare orari picchi/decolli; tappetini, gambe meno estese</td></tr>
+<tr><td>Stella guida disturbata (aereo, satellite)</td><td>—</td><td>Star Mass Detection in PHD2; passaggio sulla stella non osservato</td></tr>
+<tr><td>Backlash Dec</td><td>invertire i segni dopo deriva</td><td>Guiding Assistant</td></tr>
+<tr><td>Deriva per allineamento polare</td><td>TPPA 2'57"</td><td>Guiding Assistant (drift Dec)</td></tr>
+<tr><td>Bilanciamento Dec / cavi che tirano</td><td>—</td><td>controllo fisico a fine sessione</td></tr>
+<tr><td>Flessione della guida (SV165)</td><td>guida e principale distinti</td><td>confronto con stelle del campo principale</td></tr>
+<tr><td>Quantizzazione impulsi Dec</td><td>~4,8 passi/s</td><td>patch microstepping 1/64</td></tr>
+</table></div>
+<div class="warn"><b>Nota di metodo.</b> La quantizzazione spiega rumore fine in Dec, non escursioni di 6–8". Dire che il 1/64 le azzeri sarebbe sbagliato. Si fa la patch per migliorare la guida in generale; il Guiding Assistant dirà quanto pesano backlash e deriva.</div>
+</div>
+
+<!-- ===================== 13 ===================== -->
+<div class="sec" id="s13">
+<h2><small>13</small>Calibrazione: flat, dark, dark flat</h2>
+<figure>
+<svg viewBox="0 0 900 200" role="img" aria-label="Sequenza di calibrazione: light, poi flat, dark flat e dark">
+<g font-size="12">
+<rect x="10" y="40" width="160" height="70" fill="none" stroke="#00ff00"/><text x="20" y="66" class="sv-g">LIGHT 120 s</text><text x="20" y="86" font-size="11">gain 100 · off 300</text><text x="20" y="100" font-size="11">→ fino ~22:40</text>
+<rect x="200" y="40" width="160" height="70" fill="none" stroke="#ffff00"/><text x="210" y="66" class="sv-t">FLAT 25–30</text><text x="210" y="86" font-size="11">tavoletta LED</text><text x="210" y="100" font-size="11">Flat Wizard 30–50%</text>
+<rect x="390" y="40" width="160" height="70" fill="none" stroke="#00ffff"/><text x="400" y="66" class="sv-c">DARK FLAT</text><text x="400" y="86" font-size="11">stessa posa dei flat</text>
+<rect x="580" y="40" width="160" height="70" fill="none" stroke="#ff00ff"/><text x="590" y="66" class="sv-m">DARK 120 s</text><text x="590" y="86" font-size="11">30 (minimo 20)</text><text x="590" y="100" font-size="11">stesso gain/offset</text>
+<line x1="170" y1="75" x2="200" y2="75" stroke="#888" marker-end="url(#a1)"/><line x1="360" y1="75" x2="390" y2="75" stroke="#888" marker-end="url(#a1)"/><line x1="550" y1="75" x2="580" y2="75" stroke="#888" marker-end="url(#a1)"/>
+<text x="10" y="160" font-size="11" class="sv-d">Non spegnere la camera tra light e dark: la temperatura del sensore (non raffreddato, ~3,5 °C) deve restare simile.</text>
+</g></svg>
+<figcaption><b>Fig. 6</b> · Sequenza di calibrazione a fine sessione.</figcaption></figure>
+<ul>
+<li><b>Dark</b>: stessa posa (120 s), gain 100, offset 300, stessa temperatura. 30 pose, almeno 20.</li>
+<li><b>Flat</b>: tavoletta LED davanti al telescopio, Flat Wizard con istogramma 30–50%. Esposizione almeno 0,5–1 s per evitare lo sfarfallio PWM del LED. Non cambiare fuoco né rotazione.</li>
+<li><b>Dark flat</b>: stessa posa dei flat.</li>
+<li>In NINA il pannello Imaging non permette di scegliere il tipo di immagine: usare il <b>Sequencer</b> con Take Exposure di tipo Dark.</li>
+</ul>
+<p>In Siril: calibrazione con dark e flat, scarto dei frame con filtro su FWHM e numero di stelle, così le 4–5 pose degradate dalle escursioni escono da sole.</p>
+</div>
+
+<!-- ===================== 14 ===================== -->
+<div class="sec" id="s14">
+<h2><small>14</small>Prossima patch: microstepping Dec 1/64</h2>
+<div class="tw"><table>
+<tr><th></th><th>1/16 (ora)</th><th>1/64 (proposto)</th></tr>
+<tr><td>Passi/° Dec</td><td class="n">2311,1</td><td class="n">9244,4</td></tr>
+<tr><td>Arcsec/passo Dec</td><td class="n">1,558"</td><td class="n">0,389"</td></tr>
+<tr><td>Passi/s a 0,5× siderale</td><td class="n">≈4,8</td><td class="n">≈19</td></tr>
+<tr><td>Frequenza a 1,0°/s (slew)</td><td class="n">≈2,3 kHz</td><td class="n">≈9,2 kHz</td></tr>
+<tr><td>Frequenza a 2,0°/s (max)</td><td class="n">≈4,6 kHz</td><td class="n">≈18,5 kHz</td></tr>
+</table></div>
+<p>Il limite pratico di FastAccelStepper (~70 kHz) non è un problema nemmeno a 1/64 in Dec.</p>
+<h3>Piano della modifica</h3>
+<ol>
+<li><code>config.h</code>: costanti <b>per asse</b> invece di <code>STEPS_PER_MOTOR_REV</code> unica; <code>DEC_STEPS_PER_DEG</code> a 1/64.</li>
+<li><code>tmc2208.cpp</code>: <code>configure()</code> con parametro <code>mres</code>.</li>
+<li><code>main.cpp</code> / <code>axis.cpp</code>: passare il microstep a ciascun asse.</li>
+<li>Solo Dec; RA resta a 1/16.</li>
+<li>Zip finale <b>senza</b> <code>secrets.h</code>.</li>
+<li>Confronto RMS Dec prima/dopo a parità di condizioni.</li>
+</ol>
+<div class="note"><b>Prima della patch.</b> Eseguire il Guiding Assistant per misurare backlash e deriva, così si distingue ciò che il 1/64 può migliorare da ciò che è altro.</div>
+</div>
+
+<!-- ===================== 15 ===================== -->
+<div class="sec" id="s15">
+<h2><small>15</small>Lezioni apprese</h2>
+<ol>
+<li><b>Misura la focale, non fidarti del catalogo.</b> 375 mm reali contro 420 attesi cambiano scala e campo.</li>
+<li><b>Il test deve rispettare il firmware.</b> Il primo script falliva perché chiedeva MoveAxis durante uno slew; il firmware aveva ragione.</li>
+<li><b>Connected è globale.</b> Non disconnettere da NINA mentre PHD2 guida.</li>
+<li><b>Una sola ipotesi alla volta.</b> Gli aerei sembravano la spiegazione; senza dati restano un'ipotesi.</li>
+<li><b>Verificare l'asse.</b> Distinguere RA e Dec nella lettura del grafico è la prima cosa da controllare: la diagnosi cambia completamente.</li>
+<li><b>Fuoco a piccoli passi.</b> Da 5,45 a 2,1 senza autofocus, con prove da 0,5 s.</li>
+<li><b>Finestra utile ≠ culminazione.</b> Il limite di tracking chiude prima del meridiano reale.</li>
+<li><b>Mano sull'alimentatore</b> quando la montatura si muove.</li>
+</ol>
+</div>
+
+<!-- ===================== 16 ===================== -->
+<div class="sec" id="s16">
+<h2><small>16</small>Punti aperti</h2>
+<div class="tw"><table>
+<tr><th>Tema</th><th>Prossimo passo</th></tr>
+<tr><td>Escursioni Dec</td><td>Guiding Assistant, Star Mass Detection, controllo bilanciamento e cavi</td></tr>
+<tr><td>Microstepping Dec</td><td>Patch 1/64 e confronto</td></tr>
+<tr><td>Rotazione camera ~45°</td><td>Scegliere l'angolo di inquadratura</td></tr>
+<tr><td>Backfocus e bordi</td><td>Valutare le stelle ai bordi con il riduttore</td></tr>
+<tr><td>Verso PulseGuide e pier side</td><td>Conferma sul campo (NINA mostra West)</td></tr>
+<tr><td>Rete</td><td>IP fissi iliadbox, risparmio energia Wi-Fi del Surface</td></tr>
+<tr><td>IHOLD e corrente a fermo</td><td>Leggere i registri</td></tr>
+<tr><td><code>net.cpp</code></td><td>Revisione</td></tr>
+<tr><td>Documenti del Project</td><td>Aggiornare con i dati del test (focale, scala, M45, TPPA, RMS)</td></tr>
+<tr><td>GitHub</td><td>Caricare lo zip senza <code>secrets.h</code></td></tr>
+<tr><td>EQSuite</td><td>Applicare lo standard Tornado (HP 9845C)</td></tr>
+</table></div>
+</div>
+
+<!-- ===================== 17 ===================== -->
+<div class="sec" id="s18">
+<h2><small>18</small>Glossario</h2>
+<div class="tw"><table>
+<tr><th>Termine</th><th>Significato</th></tr>
+<tr><td>Alpaca</td><td>ASCOM via HTTP/REST</td></tr>
+<tr><td>HFR</td><td>Half Flux Radius, misura di fuoco in pixel</td></tr>
+<tr><td>TPPA</td><td>Three Point Polar Alignment (NINA)</td></tr>
+<tr><td>RMS</td><td>Errore quadratico medio di guida, in arcsec</td></tr>
+<tr><td>HCG</td><td>High Conversion Gain del sensore</td></tr>
+<tr><td>PulseGuide</td><td>Impulso di correzione di durata data</td></tr>
+<tr><td>Microstep</td><td>Frazione di passo del motore (1/16, 1/64)</td></tr>
+<tr><td>intpol</td><td>Interpolazione a 256 micropassi del TMC2208</td></tr>
+<tr><td>Flat / Dark / Dark flat</td><td>Frame di calibrazione</td></tr>
+</table></div>
+</div>
+
