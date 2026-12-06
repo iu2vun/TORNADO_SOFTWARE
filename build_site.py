@@ -71,7 +71,7 @@ def page(site: dict, title: str, body: str, depth: int, desc: str = "", status_t
 <footer><div class="wrap"><span>© {E(site['title'])} — {E(site.get('location',''))}</span>
 <span>{E(site.get('callsign',''))}</span></div></footer>
 <div id="status"><span id="stmsg" data-def="&gt; SELEZIONA UN PROGRAMMA">&gt; SELEZIONA UN PROGRAMMA</span><span>{E(site.get('callsign',''))} · {E(site.get('location','').upper())}</span></div>
-<div id="softkeys"><a href="{rel}index.html#laboratorio"><b>F1</b>Laboratorio</a><a href="{rel}index.html#chisono"><b>F2</b>Chi sono</a><a href="{rel}index.html#software"><b>F3</b>Software</a><a href="{rel}index.html#contatti"><b>F4</b>Contatti</a><a href="https://github.com/{E(site['github_repo'])}" target="_blank" rel="noopener"><b>F5</b>GitHub</a></div>
+<div id="softkeys"><a href="{rel}index.html#laboratorio"><b>F1</b>Laboratorio</a><a href="{rel}index.html#chisono"><b>F2</b>Chi sono</a><a href="{rel}index.html#software"><b>F3</b>Software</a><a href="{rel}index.html#contatti"><b>F4</b>Contatti</a><a href="{rel}blog/index.html"><b>F5</b>Blog</a><a href="https://github.com/{E(site['github_repo'])}" target="_blank" rel="noopener"><b>F6</b>GitHub</a></div>
 </div>
 <div id="crt"></div><div id="vig"></div><div id="glare"></div>
 </div></div>
@@ -84,7 +84,7 @@ def page(site: dict, title: str, body: str, depth: int, desc: str = "", status_t
 <div id="lb"><img alt=""></div>
 <script>
 const lb=document.getElementById('lb'),li=lb.querySelector('img');
-document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{{li.src=i.src;lb.style.display='flex'}});
+document.querySelectorAll('.gallery img,.post figure img').forEach(i=>i.onclick=()=>{{li.src=i.src;lb.style.display='flex'}});
 lb.onclick=()=>lb.style.display='none';
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')lb.style.display='none'}});
 const fb=document.querySelectorAll('.filters button');
@@ -93,6 +93,70 @@ document.querySelectorAll('.sw').forEach(c=>c.style.display=(b.dataset.c==='*'||
 </script>
 <script src="{rel}assets/crt.js?v={CSS_V}" defer></script>
 </body></html>"""
+
+
+def fmt_date(iso: str) -> str:
+    try:
+        y, m, d = iso.split("-")
+        return f"{d}/{m}/{y}"
+    except ValueError:
+        return iso
+
+
+def build_blog(site: dict, out: Path):
+    """blog/<slug>/post.json + body.html (+ img/) -> blog/index.html e blog/<slug>/index.html"""
+    posts = []
+    src_root = ROOT / "blog"
+    if src_root.is_dir():
+        for d in sorted(src_root.iterdir()):
+            f = d / "post.json"
+            if not d.is_dir() or not f.exists():
+                continue
+            p = load_json(f)
+            p["slug"] = d.name
+            body_f = d / "body.html"
+            p["_body"] = body_f.read_text(encoding="utf-8") if body_f.exists() else ""
+            dest = out / "blog" / d.name
+            dest.mkdir(parents=True, exist_ok=True)
+            img = d / "img"
+            if img.is_dir():
+                shutil.copytree(img, dest / "img")
+            posts.append(p)
+    posts.sort(key=lambda x: x.get("date", ""), reverse=True)
+    (out / "blog").mkdir(parents=True, exist_ok=True)
+
+    cards = ""
+    for p in posts:
+        thumb = (f'<a href="{p["slug"]}/index.html"><img src="{p["slug"]}/{E(p["cover"])}" alt="{E(p["title"])}" loading="lazy"></a>'
+                 if p.get("cover") else "")
+        cards += (
+            f'<div class="card sw">{thumb}<div class="body">'
+            f'<h3><a href="{p["slug"]}/index.html">{E(p["title"])}</a></h3>'
+            f'<p>{E(p.get("summary", ""))}</p>'
+            f'<div class="meta"><span class="tag or">{E(fmt_date(p.get("date", "")))}</span>'
+            f'<span class="tag">{E(p.get("category", ""))}</span></div></div></div>')
+    if not cards:
+        cards = '<p class="sub">Nessun articolo ancora.</p>'
+    idx = f"""
+<section id="blog" style="border:0"><div class="wrap">
+<div class="crumb" style="padding:0 0 18px"><a href="../index.html">← Home</a></div>
+<h2>Blog</h2>
+<p class="sub">Note di sviluppo, resoconti di collaudo e prove sul campo.</p>
+<div class="grid">{cards}</div></div></section>"""
+    (out / "blog" / "index.html").write_text(
+        page(site, "Blog", idx, 1, "Note di sviluppo, resoconti di collaudo e prove sul campo."), encoding="utf-8")
+
+    for p in posts:
+        body = f"""
+<div class="wrap"><div class="crumb"><a href="../index.html">← Blog</a></div>
+<article class="post">
+<div class="meta" style="margin:18px 0 6px"><span class="tag or">{E(fmt_date(p.get("date", "")))}</span><span class="tag">{E(p.get("category", ""))}</span></div>
+<h1>{E(p["title"])}</h1><p class="lead">{E(p.get("summary", ""))}</p>
+{p["_body"]}
+</article></div>"""
+        (out / "blog" / p["slug"] / "index.html").write_text(
+            page(site, p["title"], body, 2, p.get("summary", "")), encoding="utf-8")
+    print(f"OK: {len(posts)} articoli blog")
 
 
 def build(out: Path):
@@ -230,6 +294,7 @@ def build(out: Path):
         (out / "software" / s["slug"] / "index.html").write_text(
             page(site, s["name"], body, 2, s.get("tagline", "")), encoding="utf-8")
 
+    build_blog(site, out)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     print(f"OK: {len(sws)} software -> {out}")
 
