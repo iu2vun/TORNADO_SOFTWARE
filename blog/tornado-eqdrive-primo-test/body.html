@@ -1,4 +1,4 @@
-<p>Resoconto tecnico del primo test sul campo di <b>Tornado EQDrive</b>: la montatura Sky-Watcher EQM-35 Pro pilotata da un controller autocostruito (<b>EQControl</b>, ESP32-S3 con driver TMC2208) e da un server ASCOM Alpaca integrato nel firmware, usata con NINA, PHD2, ASTAP e una camera Altair Hypercam 585C su un rifrattore 72ED. Il documento ripercorre lo sviluppo, i collaudi, la configurazione del PC di ripresa e i risultati del test su M45, con schemi e schermate originali.</p><nav class="toc" aria-label="Indice"><a href="#s0">0 · In breve</a><a href="#s1">1 · Timeline completa</a><a href="#s2">2 · Sistema e nomi</a><a href="#s3">3 · Meccanica e conti</a><a href="#s4">4 · Elettronica</a><a href="#s5">5 · Firmware</a><a href="#s6">6 · Alpaca e ASCOM</a><a href="#s7">7 · Collaudi su PC</a><a href="#s8">8 · PC di ripresa</a><a href="#s9">9 · Treno ottico</a><a href="#s10">10 · Test sul campo su M45</a><a href="#s11">11 · La guida con PHD2</a><a href="#s12">12 · Le escursioni in Dec</a><a href="#s13">13 · Calibrazione: flat, dark, dark flat</a><a href="#s14">14 · Prossima patch: microstepping Dec 1/64</a><a href="#s15">15 · Lezioni apprese</a><a href="#s16">16 · Punti aperti</a><a href="#s18">18 · Glossario</a></nav>
+<p>Resoconto tecnico del primo test sul campo di <b>Tornado EQDrive</b>: la montatura Sky-Watcher EQM-35 Pro pilotata da un controller autocostruito (<b>EQControl</b>, ESP32-S3 con driver TMC2208) e da un server ASCOM Alpaca integrato nel firmware, usata con NINA, PHD2, ASTAP e una camera Altair Hypercam 585C su un rifrattore 72ED. Il documento ripercorre lo sviluppo, i collaudi, la configurazione del PC di ripresa e i risultati del test su M45, con schemi e schermate originali.</p><nav class="toc" aria-label="Indice"><a href="#s0">0 · In breve</a><a href="#s1">1 · Timeline completa</a><a href="#s2">2 · Sistema e nomi</a><a href="#s3">3 · Meccanica e conti</a><a href="#s4">4 · Elettronica</a><a href="#s5">5 · Firmware</a><a href="#s6">6 · Alpaca e ASCOM</a><a href="#s7">7 · Collaudi su PC</a><a href="#s8">8 · PC di ripresa</a><a href="#s9">9 · Treno ottico</a><a href="#s10">10 · Test sul campo su M45</a><a href="#s11">11 · La guida con PHD2</a><a href="#s12">12 · Le escursioni in Dec</a><a href="#s13">13 · Calibrazione: flat, dark, dark flat</a><a href="#s14">14 · Prossima patch: microstepping Dec 1/64</a><a href="#s15">15 · Punti aperti</a><a href="#s16">16 · Glossario</a></nav>
 
 <!-- ===================== 0 ===================== -->
 <div class="sec" id="s0">
@@ -460,22 +460,7 @@
 
 <!-- ===================== 15 ===================== -->
 <div class="sec" id="s15">
-<h2><small>15</small>Lezioni apprese</h2>
-<ol>
-<li><b>Misura la focale, non fidarti del catalogo.</b> 375 mm reali contro 420 attesi cambiano scala e campo.</li>
-<li><b>Il test deve rispettare il firmware.</b> Il primo script falliva perché chiedeva MoveAxis durante uno slew; il firmware aveva ragione.</li>
-<li><b>Connected è globale.</b> Non disconnettere da NINA mentre PHD2 guida.</li>
-<li><b>Una sola ipotesi alla volta.</b> Gli aerei sembravano la spiegazione; senza dati restano un'ipotesi.</li>
-<li><b>Verificare l'asse.</b> Distinguere RA e Dec nella lettura del grafico è la prima cosa da controllare: la diagnosi cambia completamente.</li>
-<li><b>Fuoco a piccoli passi.</b> Da 5,45 a 2,1 senza autofocus, con prove da 0,5 s.</li>
-<li><b>Finestra utile ≠ culminazione.</b> Il limite di tracking chiude prima del meridiano reale.</li>
-<li><b>Mano sull'alimentatore</b> quando la montatura si muove.</li>
-</ol>
-</div>
-
-<!-- ===================== 16 ===================== -->
-<div class="sec" id="s16">
-<h2><small>16</small>Punti aperti</h2>
+<h2><small>15</small>Punti aperti</h2>
 <div class="tw"><table>
 <tr><th>Tema</th><th>Prossimo passo</th></tr>
 <tr><td>Escursioni Dec</td><td>Guiding Assistant, Star Mass Detection, controllo bilanciamento e cavi</td></tr>
@@ -493,8 +478,8 @@
 </div>
 
 <!-- ===================== 17 ===================== -->
-<div class="sec" id="s18">
-<h2><small>18</small>Glossario</h2>
+<div class="sec" id="s16">
+<h2><small>16</small>Glossario</h2>
 <div class="tw"><table>
 <tr><th>Termine</th><th>Significato</th></tr>
 <tr><td>Alpaca</td><td>ASCOM via HTTP/REST</td></tr>
