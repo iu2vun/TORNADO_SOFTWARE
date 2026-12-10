@@ -1,0 +1,122 @@
+<p>Resoconto tecnico della seconda serata di ripresa con <b>Tornado EQDrive</b>, svolta il 9 dicembre 2026. Il soggetto è stato unicamente la <b>Nebulosa di Orione (M42)</b>, ripresa con la montatura Sky-Watcher EQM-35 Pro governata dal controller autocostruito <b>EQControl</b> (firmware 1.5.1), con NINA e PHD2. Il documento riporta la configurazione, lo svolgimento della serata, i frame acquisiti, la procedura di elaborazione in Siril e i limiti del risultato.</p>
+
+<nav class="toc" aria-label="Indice"><a href="#m0">0 · In breve</a><a href="#m1">1 · Configurazione</a><a href="#m2">2 · Svolgimento della serata</a><a href="#m3">3 · Frame di calibrazione</a><a href="#m4">4 · Elaborazione in Siril</a><a href="#m5">5 · Risultato</a><a href="#m6">6 · Limiti e osservazioni</a><a href="#m7">7 · Prossimi passi</a></nav>
+
+<div class="sec" id="m0">
+<h2><small>0</small>In breve</h2>
+<p>La serata è stata dedicata a un solo obiettivo, M42, per poter valutare con calma il comportamento della montatura con il firmware aggiornato e produrre un'immagine completa dall'acquisizione all'elaborazione. Sono stati acquisiti <b>30 frame da 120 s</b> e <b>51 frame da 15 s</b>; questi ultimi servono a conservare il dettaglio nella regione centrale, dove le pose lunghe saturano. L'elaborazione ha impiegato due script di Siril, uno di calibrazione e integrazione e uno di composizione, seguiti da una fase manuale di stiramento e di bilanciamento.</p>
+<div class="ok"><b>Esito.</b> Immagine finale di 3735 × 2078 pixel, con il nucleo della nebulosa e il Trapezio distinguibili, il fondo cielo privo di dominanti e il colore della regione H-alfa riprodotto in modo coerente. Il goto con il nuovo firmware è stato verificato sul campo senza perdita di passi.</div>
+<div class="warn"><b>Limite principale.</b> Con circa un'ora di integrazione a 120 s e un filtro CLS, le polveri deboli a nord di M42 (la regione di Running Man) risultano appena accennate. Per ottenerle con buona qualità sono necessarie ulteriori ore di integrazione in altre serate.</div>
+
+<figure><img src="img/m42_finale.jpg" alt="Nebulosa di Orione M42, immagine finale" loading="lazy">
+<figcaption><b>Fig. 1</b> · M42, immagine finale. Evostar 72ED con riduttore, Altair Hypercam 585C, filtro CLS, 30 × 120 s più 51 × 15 s acquisiti il 9 dicembre 2026. Orientamento corretto rispetto al cielo dopo la riflessione verticale eseguita in Siril.</figcaption></figure>
+</div>
+
+<div class="sec" id="m1">
+<h2><small>1</small>Configurazione</h2>
+<div class="tw"><table>
+<tr><th>Elemento</th><th>Dettaglio</th></tr>
+<tr><td>Montatura</td><td>Sky-Watcher EQM-35 Pro con controller <b>EQControl</b>, ESP32-S3, firmware 1.5.1, server ASCOM Alpaca</td></tr>
+<tr><td>Ottica</td><td>Evostar 72ED con riduttore 0,85×, focale effettiva circa 374 mm</td></tr>
+<tr><td>Camera di ripresa</td><td>Altair Hypercam 585C (sensore IMX585, 3840 × 2160 pixel, pixel da 2,9 µm), non raffreddata</td></tr>
+<tr><td>Filtro</td><td>SVBony CLS (filtro per inquinamento luminoso, non a banda stretta)</td></tr>
+<tr><td>Guida</td><td>ZWO ASI120MC su tubo di guida SVBony SV165</td></tr>
+<tr><td>Software</td><td>NINA 3.2, PHD2 2.6.14, Siril 1.4.5</td></tr>
+<tr><td>Scala immagine</td><td class="n">1,60"/px</td></tr>
+<tr><td>Campo sull'immagine finale</td><td>circa 1,66° × 0,92° (3735 × 2078 pixel)</td></tr>
+</table></div>
+<p>Rispetto alla serata su M45 le principali differenze riguardano il firmware, ora alla versione 1.5.1, e il modo di condurre la ripresa: l'acquisizione è stata fatta direttamente dalla scheda <i>Imaging</i> di NINA, in modalità <i>Loop</i> e <i>Save</i>, senza ricorrere al Sequencer, per evitare i problemi di puntamento che un Target Set mal configurato può provocare.</p>
+<div class="note"><b>Parametri del firmware.</b> Velocità di slew in ascensione retta impostata a 0,8°/s con accelerazione di 1,0°/s²; tracking consentito per 10° oltre il meridiano. Il meridian flip è in sviluppo su un ramo separato del repository e non è stato ancora provato in cielo.</div>
+</div>
+
+<div class="sec" id="m2">
+<h2><small>2</small>Svolgimento della serata</h2>
+<p>La sequenza operativa è stata la seguente.</p>
+<ol>
+<li><b>Allineamento polare e goto.</b> Verificato con il plugin Three Point Polar Alignment di NINA. Il goto verso M42 con il nuovo firmware ha lasciato uno scarto iniziale di circa 47', senza alcuna perdita di passi; con plate solving, <i>Sync</i> attivo e <i>Reslew to target</i> attivo l'errore è sceso sotto il minuto d'arco (7").</li>
+<li><b>Messa a fuoco.</b> Eseguita dopo l'inquadratura. Con il raffreddamento progressivo dell'ottica l'HFR è risalito da valori intorno a 3,4 fino a 3,6; una nuova messa a fuoco lo ha riportato a 2,49.</li>
+<li><b>Guida con PHD2.</b> Calibrazione effettuata in prossimità di declinazione −5°, tramite il Calibration Assistant. L'RMS totale osservato durante la serata è rimasto tra circa 1,2" e 1,6".</li>
+<li><b>Pose da 120 s.</b> Il primo frame è stato salvato alle 21:47; l'ultimo alle 23:21.</li>
+<li><b>Blocco da 15 s.</b> Tra le 22:19 e le 22:46 sono stati acquisiti 51 frame da 15 s nella stessa cartella e con lo stesso soggetto, per l'integrazione delle luci intense del nucleo. Durante questo intervallo l'inquadratura della camera di guida ha incluso un'antenna, che ha reso necessaria una ricalibrazione di PHD2 (circa 22:25–22:38); la stella di guida deve essere una stella reale, non una sorgente luminosa a terra.</li>
+<li><b>Frame di calibrazione.</b> Dalle 23:22 sono stati acquisiti flat, dark flat e dark (sezione 3).</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Fase</th><th>Orario</th><th>Frame</th></tr>
+<tr><td>Light 120 s</td><td>21:47 – 23:21</td><td class="n">30</td></tr>
+<tr><td>Light 15 s</td><td>22:19 – 22:46</td><td class="n">51</td></tr>
+<tr><td>Flat (1,14 s)</td><td>23:25 – 23:26</td><td class="n">25</td></tr>
+<tr><td>Dark flat (1,14 s)</td><td>23:28 – 23:29</td><td class="n">25</td></tr>
+<tr><td>Dark 120 s</td><td>23:32 – 23:50</td><td class="n">10</td></tr>
+<tr><td>Dark 15 s</td><td>23:51 – 23:53</td><td class="n">10</td></tr>
+</table></div>
+<p>Gli orari sono quelli di salvataggio dei file. La temperatura riportata dal sensore nei nomi dei file è compresa tra 4,1 °C e 4,7 °C: la camera non è raffreddata, quindi è stato importante acquisire i dark a una temperatura vicina a quella dei light, come in effetti è avvenuto.</p>
+<div class="note"><b>Tempo di integrazione.</b> Le pose da 120 s ammontano a 60 minuti; quelle da 15 s a circa 12 minuti e 45 secondi. Il numero di frame effettivamente integrati è inferiore al totale perché il filtro di Siril conserva il 90% dei migliori in base a FWHM e rotondità.</div>
+</div>
+
+<div class="sec" id="m3">
+<h2><small>3</small>Frame di calibrazione</h2>
+<ul>
+<li><b>Flat.</b> Acquisiti con il Flat Wizard di NINA in modalità a esposizione dinamica, con obiettivo al 40% circa della scala (intorno a 26 000 ADU). Il primo calcolo ha prodotto un'esposizione di pochi centesimi di secondo, troppo breve per una sorgente a LED regolata in PWM, con rischio di sfarfallio tra un frame e l'altro. Abbassata la luminosità della sorgente, l'esposizione è salita a 1,14 s e sono stati acquisiti 25 frame. Il gradiente residuo dovuto all'illuminazione non uniforme della sorgente viene rimosso nella fase di estrazione del fondo.</li>
+<li><b>Dark flat.</b> 25 frame a 1,14 s, con la stessa esposizione dei flat, per sottrarre il segnale termico e l'offset ai flat.</li>
+<li><b>Dark.</b> 10 frame da 120 s e 10 frame da 15 s, con gli stessi guadagno e offset dei light. Dieci frame sono un numero modesto: il rumore del dark principale si somma a quello dei light e non è ridotto quanto con una serie più ampia.</li>
+<li><b>Bias.</b> Non acquisiti, come già avvenuto nella prima serata: la calibrazione con dark e dark flat ne rende superfluo l'uso.</li>
+</ul>
+</div>
+
+<div class="sec" id="m4">
+<h2><small>4</small>Elaborazione in Siril</h2>
+<p>L'elaborazione è stata organizzata in due script e una fase manuale.</p>
+<h3>4.1 · Calibrazione e integrazione (script 1)</h3>
+<p>Per ciascun gruppo di esposizione lo script converte i light, li calibra con il dark corrispondente e con il flat (a sua volta calibrato con il dark flat), esegue il <i>debayering</i>, registra con l'opzione <code>-2pass</code>, applica la registrazione con la cornice minima comune e integra con scarto dei valori anomali.</p>
+<pre>calibrate light_ -dark=../masters/dark120_stacked -flat=../masters/flat_stacked -cfa -equalize_cfa -debayer
+register pp_light_ -2pass
+seqapplyreg pp_light_ -framing=min
+stack r_pp_light_ rej 3 3 -norm=addscale -output_norm -rgb_equal -filter-fwhm=90% -filter-round=90%</pre>
+<p>Il risultato sono due immagini lineari, una per le pose da 120 s e una per quelle da 15 s.</p>
+<h3>4.2 · Composizione delle due integrazioni (script 2)</h3>
+<p>Le due immagini vengono registrate tra loro, depurate dal gradiente di fondo con <code>subsky -rbf</code>, e la versione da 15 s viene portata alla stessa scala di quella da 120 s con <code>linear_match</code>. Infine sono fuse con <i>Pixel Math</i> usando un peso che dipende dalla luminosità: dove la posa lunga è lontana dalla saturazione prevale, mentre nelle zone più luminose prevale la posa breve. In questo modo il nucleo conserva dettaglio senza penalizzare le zone deboli.</p>
+<h3>4.3 · Fase manuale</h3>
+<div class="tw"><table>
+<tr><th>Passo</th><th>Operazione</th></tr>
+<tr><td>1</td><td>Neutralizzazione del fondo cielo sul file lineare (copia di sicurezza conservata)</td></tr>
+<tr><td>2</td><td>Stiramento con <code>asinh -human</code>, senza punto di nero, per non tagliare le ombre</td></tr>
+<tr><td>3</td><td>Rimozione della dominante verde con <code>rmgreen</code></td></tr>
+<tr><td>4</td><td>Stiramento dei mezzitoni con <code>mtf</code> a piccoli passi</td></tr>
+<tr><td>5</td><td>Compressione delle alte luci con <i>Pixel Math</i> a ginocchio, in due passaggi</td></tr>
+<tr><td>6</td><td>Lieve innalzamento del punto di nero per ottenere un fondo scuro ma non tagliato</td></tr>
+<tr><td>7</td><td>Riflessione verticale (<code>mirrorx</code>) per riportare l'immagine nell'orientamento corretto</td></tr>
+<tr><td>8</td><td>Salvataggio in FITS a 32 bit, JPEG e PNG</td></tr>
+</table></div>
+<div class="note"><b>Plate solving.</b> La calibrazione fotometrica del colore non è stata eseguita: il servizio online del catalogo ha risposto con un errore di timeout. Il bilanciamento del colore è quindi stato ottenuto con la neutralizzazione del fondo e con <code>rmgreen</code>. L'uso di un catalogo locale è tra i punti da affrontare.</div>
+<div class="note"><b>Ordine dei comandi.</b> Ogni comando di Siril va eseguito una volta sola: un doppio Invio ripete lo stiramento e porta rapidamente il nucleo al bianco. Il display va impostato su <i>Min/Max</i> per giudicare il fondo reale, perché la modalità MIPS-LO/HI ne taglia la visualizzazione.</div>
+</div>
+
+<div class="sec" id="m5">
+<h2><small>5</small>Risultato</h2>
+<p>L'immagine finale ha dimensioni di 3735 × 2078 pixel, pari alla cornice comune alle due integrazioni, e scala di 1,60"/px. Sono distinguibili il nucleo, con il Trapezio, la nebulosa De Mairan (M43) e le regioni rosse di emissione intorno. L'ingrandimento seguente è un ritaglio a scala 1:1.</p>
+<figure><img src="img/m42_nucleo.jpg" alt="Ritaglio 1:1 della regione centrale di M42" loading="lazy">
+<figcaption><b>Fig. 2</b> · Regione centrale di M42 a scala 1:1: nucleo, Trapezio e M43 sulla sinistra.</figcaption></figure>
+</div>
+
+<div class="sec" id="m6">
+<h2><small>6</small>Limiti e osservazioni</h2>
+<ul>
+<li><b>Tempo di integrazione.</b> Un'ora a 120 s è sufficiente per il nucleo ma non per le polveri deboli. Il filtro CLS, a larga banda, non isola l'emissione H-alfa e lascia un fondo cielo non trascurabile.</li>
+<li><b>Camera non raffreddata.</b> Il rumore termico cresce con la temperatura; la serata fredda, con il sensore intorno a 4–5 °C, ha aiutato. I dark devono essere acquisiti nelle stesse condizioni.</li>
+<li><b>Assenza di dithering.</b> Non è stato impiegato, e a luci molto uniformi si può osservare un rumore a trama fissa residuo. È una modifica da introdurre nelle prossime sessioni.</li>
+<li><b>Flat.</b> L'illuminazione della sorgente non era perfettamente uniforme; il gradiente è stato corretto in elaborazione, ma una sorgente più omogenea semplificherebbe il lavoro.</li>
+<li><b>Guida.</b> L'incidente dell'antenna ha ricordato che la stella di guida scelta da PHD2 deve essere una stella reale, e che il campo guida va controllato prima di ogni calibrazione.</li>
+<li><b>Dimensioni dell'immagine.</b> Il sensore ha 3840 × 2160 pixel; l'immagine finale è leggermente ridotta dalla registrazione. L'uso del <i>drizzle</i> non è stato giudicato vantaggioso con questo campionamento e senza dithering.</li>
+</ul>
+</div>
+
+<div class="sec" id="m7">
+<h2><small>7</small>Prossimi passi</h2>
+<ol>
+<li>Prova del <b>meridian flip</b> su hardware, dopo la validazione del ramo di sviluppo del firmware.</li>
+<li>Nuove serate su M42 per aumentare il tempo di integrazione e far emergere le polveri di Running Man.</li>
+<li>Introduzione del <b>dithering</b> in NINA e verifica dell'effetto sul rumore.</li>
+<li>Ripetizione del plate solving e della calibrazione del colore con un catalogo locale.</li>
+<li>Rivalutazione del numero di dark (oltre dieci per esposizione).</li>
+</ol>
+</div>
