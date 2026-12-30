@@ -1,0 +1,58 @@
+{
+  "name": "TORNADO DATV DVB-S",
+  "tagline": "Ricezione e trasmissione DVB-S QPSK (HamTV della ISS, DATV) con il firmware TornadoSDR",
+  "category": "SDR e RF",
+  "order": 117,
+  "description": [
+    "Programma per PC (C++, Windows) che riceve e trasmette televisione digitale DVB-S in QPSK con le schede ZynqSDR / LibreSDR su cui gira TornadoSDR, il firmware custom di Tornado Laboratori. Pensato per HamTV della ISS (2395 MHz, 2000 kS/s, FEC 1/2) e per la DATV radioamatoriale.",
+    "La scheda fa conversione e filtraggio; demodulazione, Viterbi, Reed-Solomon, modulazione e video MPEG-2 sono fatti dal PC via Ethernet. L'interfaccia è un banco strumenti: costellazione con MER ed EVM, Viterbi con BER e margine, spettro con OBW e C/N, diagramma a occhio con persistenza, analisi del transport stream.",
+    "Provato sul cavo TX1A > RX1A con attenuatore: diretta a 2000 kS/s con MER 32 dB e Reed-Solomon pulito. La ricezione della ISS in aria non è ancora stata provata."
+  ],
+  "features": [
+    "Aggancio automatico di portante, clock e FEC (1/2 ... 7/8), video MPEG-2 e audio MP2",
+    "Monitor costellazione, Viterbi, spettro con cascata, diagramma a occhio con persistenza regolabile, TS e Reed-Solomon",
+    "Trasmissione a ciclo dalla memoria della scheda o in diretta fino a 2000 kS/s: barre, file video, webcam, schermo",
+    "Registrazione del TS, inoltro a VLC, video di prova con logo in movimento",
+    "Installer con regole del firewall e aggiornamento automatico dalle release GitHub"
+  ],
+  "version": "1.0.0",
+  "released": "2026-12-30",
+  "platforms": [
+    "Windows 10/11 x64",
+    "ZynqSDR / LibreSDR con firmware TornadoSDR"
+  ],
+  "requirements": "Scheda con firmware TornadoSDR PL 0.6 / FW 0.20, collegamento Ethernet gigabit per la diretta oltre 1000 kS/s",
+  "downloads": [
+    {
+      "label": "Installer Windows",
+      "url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S/releases/download/v1.0.0/TORNADO_DATV_DVB-S_Setup_1.0.0.exe",
+      "platform": "Windows",
+      "sha256": "7f1989826bf40716477034176a0a1a48c813b77b79608e677773e8836a3682ad"
+    },
+    {
+      "label": "Manuale PDF",
+      "url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S/raw/main/docs/Manuale_TORNADO_DATV_DVB-S.pdf",
+      "platform": "PDF"
+    },
+    {
+      "label": "Codice sorgente su GitHub",
+      "url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S",
+      "platform": "GitHub"
+    }
+  ],
+  "screenshots": [
+    "img/01_ricezione.png",
+    "img/02_diretta_tx.png",
+    "img/03_occhio_persistenza.png"
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Prima versione pubblica."
+      ]
+    }
+  ],
+  "source_url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S"
+}
