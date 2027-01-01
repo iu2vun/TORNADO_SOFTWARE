@@ -1,22 +1,23 @@
 {
   "name": "TORNADO DATV DVB-S",
-  "tagline": "Ricezione e trasmissione DVB-S QPSK (HamTV della ISS, DATV) con il firmware TornadoSDR",
+  "tagline": "Ricezione e trasmissione DVB-S, DVB-S2 e DVB-S2X (HamTV della ISS, DATV) con il firmware TornadoSDR",
   "category": "SDR e RF",
   "order": 117,
   "description": [
-    "Programma per PC (C++, Windows) che riceve e trasmette televisione digitale DVB-S in QPSK con le schede ZynqSDR / LibreSDR su cui gira TornadoSDR, il firmware custom di Tornado Laboratori. Pensato per HamTV della ISS (2395 MHz, 2000 kS/s, FEC 1/2) e per la DATV radioamatoriale.",
-    "La scheda fa conversione e filtraggio; demodulazione, Viterbi, Reed-Solomon, modulazione e video MPEG-2 sono fatti dal PC via Ethernet. L'interfaccia è un banco strumenti: costellazione con MER ed EVM, Viterbi con BER e margine, spettro con OBW e C/N, diagramma a occhio con persistenza, analisi del transport stream.",
-    "Provato sul cavo TX1A > RX1A con attenuatore: diretta a 2000 kS/s con MER 32 dB e Reed-Solomon pulito. La ricezione della ISS in aria non è ancora stata provata."
+    "Programma per PC (C++, Windows) che riceve e trasmette televisione digitale DVB-S, DVB-S2 e DVB-S2X con le schede ZynqSDR / LibreSDR su cui gira TornadoSDR, il firmware custom di Tornado Laboratori. Pensato per HamTV della ISS (2395 MHz, 2000 kS/s) e per la DATV radioamatoriale.",
+    "La scheda fa conversione e filtraggio; demodulazione, Viterbi/Reed-Solomon, LDPC/BCH, modulazione e video sono fatti dal PC via Ethernet. Dalla 2.1.0 l'interfaccia ha un tema chiaro da laboratorio e pannelli componibili: costellazione con MER ed EVM, monitor LDPC/BCH o Viterbi, spettro con OBW e C/N, diagramma a occhio, andamenti e transport stream si affiancano, si impilano e si staccano in finestre separate.",
+    "Provato sul cavo TX1A > RX1A con attenuatore in DVB-S e DVB-S2. La ricezione della ISS in aria non è ancora stata provata. Gli screenshot di questa pagina sono presi con una scheda simulata."
   ],
   "features": [
-    "Aggancio automatico di portante, clock e FEC (1/2 ... 7/8), video MPEG-2 e audio MP2",
-    "Monitor costellazione, Viterbi, spettro con cascata, diagramma a occhio con persistenza regolabile, TS e Reed-Solomon",
-    "Trasmissione a ciclo dalla memoria della scheda o in diretta fino a 2000 kS/s: barre, file video, webcam, schermo",
-    "Registrazione del TS, inoltro a VLC, video di prova con logo in movimento",
-    "Installer con regole del firewall e aggiornamento automatico dalle release GitHub"
+    "Ricezione di tutti i MODCOD DVB-S2/S2X e di DVB-S (FEC 1/2 ... 7/8), aggancio automatico di portante, clock e trama",
+    "Trasmissione in DVB-S, DVB-S2 QPSK/8PSK e codici S2X leggeri, video NTSC MPEG-2 720x480, a ciclo dalla memoria della scheda o in diretta",
+    "Pannelli componibili (F9) con disposizioni salvabili, andamenti e BER/FER con finestre da 10 s a 5 min",
+    "Sessione di misura (F8): resoconto HTML con disponibilità, ES/SES, FER, statistiche di MER/BER/RSSI, grafici ed eventi, più i dati in CSV",
+    "Pannello SDR (F7): frequenze RX e TX separate, catena CIC/FIR/semibanda, editor del FIR e registri",
+    "Registrazione del TS, inoltro a VLC, video di prova, installer con regole del firewall e aggiornamento automatico con finestra delle novità"
   ],
-  "version": "1.0.0",
-  "released": "2026-12-30",
+  "version": "2.1.0",
+  "released": "2027-01-01",
   "platforms": [
     "Windows 10/11 x64",
     "ZynqSDR / LibreSDR con firmware TornadoSDR"
@@ -25,9 +26,8 @@
   "downloads": [
     {
       "label": "Installer Windows",
-      "url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S/releases/download/v1.0.0/TORNADO_DATV_DVB-S_Setup_1.0.0.exe",
-      "platform": "Windows",
-      "sha256": "7f1989826bf40716477034176a0a1a48c813b77b79608e677773e8836a3682ad"
+      "url": "https://github.com/iu2vun/TORNADO_DATV_DVB-S/releases/download/v2.1.0/TORNADO_DATV_DVB-S_Setup_2.1.0.exe",
+      "platform": "Windows"
     },
     {
       "label": "Manuale PDF",
@@ -42,10 +42,23 @@
   ],
   "screenshots": [
     "img/01_ricezione.png",
-    "img/02_diretta_tx.png",
-    "img/03_occhio_persistenza.png"
+    "img/02_sdr_catena.png",
+    "img/03_novita.png"
   ],
   "changelog": [
+    {
+      "version": "2.1.0",
+      "date": "2027-01-01",
+      "notes": [
+        "DVB-S2 e DVB-S2X in ricezione (tutti i MODCOD) e in trasmissione (QPSK, 8PSK, codici S2X leggeri); video in NTSC.",
+        "Nuova interfaccia chiara con pannelli componibili e disposizioni salvabili.",
+        "Andamenti e BER/FER a 0,1 s con finestre di 10 s, 30 s, 1 min e 5 min.",
+        "Sessione di misura con resoconto HTML e dati CSV.",
+        "Con il TX acceso il ricevitore resta sul MODCOD trasmesso; ritrasmissione dei pacchetti persi verso la scheda.",
+        "Corretto un crash dopo ore di funzionamento; rapporto di crash e minidump.",
+        "Finestra delle novità al primo avvio dopo l'aggiornamento."
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-30",
