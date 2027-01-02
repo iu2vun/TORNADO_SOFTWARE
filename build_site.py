@@ -69,7 +69,7 @@ def page(site: dict, title: str, body: str, depth: int, desc: str = "", status_t
 <header class="top"><a class="brand" href="{rel}index.html"><img src="{rel}assets/logo_testata.png" alt="{E(site['title'])}"></a></header>
 {body}
 <footer><div class="wrap"><span>© {E(site['title'])} — {E(site.get('location',''))}</span>
-<span>{E(site.get('callsign',''))}</span></div></footer>
+<span>{E(site.get('callsign',''))}</span><span>Laboratorio personale di {E(site['about']['name'])}. Nessuna attività commerciale: non vendo prodotti né offro servizi. Progetti a titolo personale.</span></div></footer>
 <div id="status"><span id="stmsg" data-def="&gt; SELEZIONA UN PROGRAMMA">&gt; SELEZIONA UN PROGRAMMA</span><span>{E(site.get('callsign',''))} · {E(site.get('location','').upper())}</span></div>
 <div id="softkeys"><a href="{rel}index.html#laboratorio"><b>F1</b>Laboratorio</a><a href="{rel}index.html#chisono"><b>F2</b>Chi sono</a><a href="{rel}index.html#software"><b>F3</b>Software</a><a href="{rel}index.html#contatti"><b>F4</b>Contatti</a><a href="{rel}blog/index.html"><b>F5</b>Blog</a><a href="https://github.com/{E(site['github_repo'])}" target="_blank" rel="noopener"><b>F6</b>GitHub</a></div>
 </div>
@@ -249,12 +249,12 @@ def build(out: Path):
 <div class="dir"><div class="th"><span>DIRECTORY / SOFTWARE</span><span>VERSIONE</span><span>DOWNLOAD</span></div>{rows}</div>
 </div>
 <section id="laboratorio"><div class="wrap"><h2>Il laboratorio</h2>
-<p class="sub">Attività di {E(site['title'])}.</p><div class="grid">{acts}</div></div></section>
+<p class="sub">Di cosa mi occupo per passione nel mio laboratorio personale.</p><div class="grid">{acts}</div></div></section>
 {about}
 <section id="software"><div class="wrap"><h2>Software</h2>
 <p class="sub">Download liberi. Ogni scheda riporta versione, requisiti e checksum.</p>{filt}<div class="grid">{cards}</div></div></section>
 <section id="contatti" style="border:0"><div class="wrap"><h2>Contatti</h2>
-<p class="sub">Richieste, segnalazioni di bug e sviluppi su misura.</p>
+<p class="sub">Segnalazioni di bug, suggerimenti e scambio di idee.</p>
 {contact}</div></section>"""
     (out / "index.html").write_text(page(site, "", body, 0), encoding="utf-8")
 

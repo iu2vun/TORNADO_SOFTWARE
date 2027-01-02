@@ -1,6 +1,6 @@
 {
   "title": "Tornado Laboratori",
-  "tagline": "Software e strumenti per RF, elettronica e misure",
+  "tagline": "Laboratorio personale di RF, elettronica e misure",
   "base_url": "",
   "github_repo": "iu2vun/TORNADO_SOFTWARE",
   "contact_email": "",
@@ -8,7 +8,7 @@
   "location": "Varese, Italia",
   "hero": {
     "headline": "Strumenti e software: tutto orientato alla misura",
-    "text": "Tornado Laboratori progetta e sviluppa hardware e software per RF, elettronica, avionica e strumentazione: dall'analisi di parametri S al controllo di VNA e SDR, fino ai tool di collaudo."
+    "text": "Tornado Laboratori è il mio laboratorio personale, non un'attività commerciale: progetto e sperimento hardware e software per RF, elettronica, avionica e strumentazione: dall'analisi di parametri S al controllo di VNA e SDR, fino ai tool di collaudo."
   },
   "about": {
     "name": "Riccardo Losego",
@@ -50,7 +50,7 @@
     {
       "icon": "LAB",
       "title": "Riparazione e sviluppo hardware",
-      "text": "Diagnosi di apparati di misura e progettazione di hardware su misura."
+      "text": "Diagnosi di apparati di misura e progettazione di hardware per i miei progetti."
     }
   ]
 }
